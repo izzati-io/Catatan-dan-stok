@@ -162,9 +162,9 @@
                         <div id="count-today-pcs" class="text-[10px] text-emerald-100">0 pcs terjual</div>
                     </div>
                     <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-3 shadow-md shadow-amber-500/25">
-                        <div class="text-[11px] font-semibold text-amber-50">Pendapatan Hari Ini</div>
+                        <div class="text-[11px] font-semibold text-amber-50">Total Pendapatan</div>
                         <div id="revenue-today" class="text-lg font-extrabold text-white mt-0.5 leading-tight">Rp0</div>
-                        <div class="text-[10px] text-amber-100">100ml Rp8.000 • 1L Rp80.000</div>
+                        <div class="text-[10px] text-amber-100">Semua pesanan • 100ml Rp8.000 • 1L Rp80.000</div>
                     </div>
                 </div>
             </div>
@@ -969,10 +969,10 @@
             const todayKey = dateKey(new Date());
             const todayOrders = appData.orders.filter(o => orderDateKey(o) === todayKey);
             const todayPcs = todayOrders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0), 0);
-            const todayRevenue = todayOrders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0) * (PRICES[o.size] || 0), 0);
+            const totalRevenue = appData.orders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0) * (PRICES[o.size] || 0), 0);
             document.getElementById('count-today').textContent = todayOrders.length;
             document.getElementById('count-today-pcs').textContent = `${todayPcs} pcs terjual`;
-            document.getElementById('revenue-today').textContent = formatRupiah(todayRevenue);
+            document.getElementById('revenue-today').textContent = formatRupiah(totalRevenue);
 
             const annEl = document.getElementById('announcement-list');
             const noteAnnouncements = appData.announcements.filter(a => a.type === 'Catatan Baru');
