@@ -333,6 +333,11 @@
                         <button onclick="deleteHistory('notToday')" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-semibold py-2 rounded-xl text-[11px] transition">Di Luar Hari Ini</button>
                         <button onclick="deleteHistory('all')" class="col-span-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2 rounded-xl text-[11px] transition">Hapus Semua Riwayat</button>
                     </div>
+                    <button onclick="resetOrders()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md shadow-red-500/25 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Reset Pesanan (Mulai dari Nol)
+                    </button>
+                    <p class="text-[10px] text-slate-400 text-center">Menghapus semua pesanan. Stok &amp; pengumuman tetap.</p>
                 </div>
             </div>
         </section>
@@ -485,6 +490,18 @@
                 }
             }
             return dateKey(new Date());
+        }
+
+        function resetOrders() {
+            if (appData.orders.length === 0) {
+                showToast('Belum ada pesanan untuk direset.');
+                return;
+            }
+            if (!confirm(`Reset semua ${appData.orders.length} pesanan? Stok dan pengumuman tidak akan berubah.`)) return;
+            appData.orders = [];
+            saveData();
+            renderAll();
+            showToast('Semua pesanan direset. Stok & pengumuman tetap.');
         }
 
         function daysAgoKey(n) {
