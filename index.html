@@ -154,12 +154,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-3 shadow-md shadow-emerald-500/25">
-                        <div class="text-[11px] font-semibold text-emerald-50">Pesanan Hari Ini</div>
+                        <div class="text-[11px] font-semibold text-emerald-50">Total Pcs Terjual</div>
                         <div class="mt-0.5 flex items-baseline gap-1">
-                            <span id="count-today" class="text-2xl font-extrabold text-white">0</span>
-                            <span class="text-[10px] text-emerald-100">order</span>
+                            <span id="total-pcs" class="text-2xl font-extrabold text-white">0</span>
+                            <span class="text-[10px] text-emerald-100">pcs</span>
                         </div>
-                        <div id="count-today-pcs" class="text-[10px] text-emerald-100">0 pcs terjual</div>
+                        <div id="total-pcs-detail" class="text-[10px] text-emerald-100">100ml: 0 • 1L: 0</div>
                     </div>
                     <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-3 shadow-md shadow-amber-500/25">
                         <div class="text-[11px] font-semibold text-amber-50">Total Pendapatan</div>
@@ -966,12 +966,11 @@
             document.getElementById('count-manual').textContent = cManual;
             document.getElementById('order-count-badge').textContent = `${appData.orders.length} Pesanan`;
 
-            const todayKey = dateKey(new Date());
-            const todayOrders = appData.orders.filter(o => orderDateKey(o) === todayKey);
-            const todayPcs = todayOrders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0), 0);
+            const totalPcs100 = appData.orders.filter(o => o.size === '100ml').reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0), 0);
+            const totalPcs1L = appData.orders.filter(o => o.size === '1L').reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0), 0);
             const totalRevenue = appData.orders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0) * (PRICES[o.size] || 0), 0);
-            document.getElementById('count-today').textContent = todayOrders.length;
-            document.getElementById('count-today-pcs').textContent = `${todayPcs} pcs terjual`;
+            document.getElementById('total-pcs').textContent = totalPcs100 + totalPcs1L;
+            document.getElementById('total-pcs-detail').textContent = `100ml: ${totalPcs100} pcs • 1L: ${totalPcs1L} pcs`;
             document.getElementById('revenue-today').textContent = formatRupiah(totalRevenue);
 
             const annEl = document.getElementById('announcement-list');
