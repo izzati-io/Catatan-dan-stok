@@ -8,7 +8,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OrderSabun">
-    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230284c7'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>🧼</text></svg>">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -153,6 +152,21 @@
                         <div class="text-[10px] text-cyan-100">order</div>
                     </div>
                 </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-3 shadow-md shadow-emerald-500/25">
+                        <div class="text-[11px] font-semibold text-emerald-50">Pesanan Hari Ini</div>
+                        <div class="mt-0.5 flex items-baseline gap-1">
+                            <span id="count-today" class="text-2xl font-extrabold text-white">0</span>
+                            <span class="text-[10px] text-emerald-100">order</span>
+                        </div>
+                        <div id="count-today-pcs" class="text-[10px] text-emerald-100">0 pcs terjual</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-3 shadow-md shadow-amber-500/25">
+                        <div class="text-[11px] font-semibold text-amber-50">Pendapatan Hari Ini</div>
+                        <div id="revenue-today" class="text-lg font-extrabold text-white mt-0.5 leading-tight">Rp0</div>
+                        <div class="text-[10px] text-amber-100">100ml Rp8.000 • 1L Rp80.000</div>
+                    </div>
+                </div>
             </div>
 
             <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
@@ -173,6 +187,7 @@
                             <div class="text-xl font-extrabold text-sky-950 mt-0.5">
                                 <span id="home-stok-100">0</span> <span class="text-xs font-medium">pcs</span>
                             </div>
+                            <div class="text-[10px] text-sky-700/80 font-medium">Harga Rp8.000</div>
                         </div>
                         <span class="text-2xl drop-shadow-sm">🧴</span>
                     </div>
@@ -185,6 +200,7 @@
                             <div class="text-xl font-extrabold text-blue-950 mt-0.5">
                                 <span id="home-stok-1000">0</span> <span class="text-xs font-medium">pcs</span>
                             </div>
+                            <div class="text-[10px] text-blue-700/80 font-medium">Harga Rp80.000</div>
                         </div>
                         <span class="text-2xl drop-shadow-sm">🫙</span>
                     </div>
@@ -261,8 +277,8 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Ukuran Botol</label>
                             <select id="order-size" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand">
-                                <option value="100ml">Botol 100ml</option>
-                                <option value="1L">Botol 1 Liter</option>
+                                <option value="100ml">Botol 100ml • Rp8.000</option>
+                                <option value="1L">Botol 1 Liter • Rp80.000</option>
                             </select>
                         </div>
                     </div>
@@ -301,6 +317,23 @@
                     <button onclick="setOrderFilter('Manual')" id="filter-Manual" class="filter-btn text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-sky-200 shrink-0">Manual</button>
                 </div>
                 <div id="order-list-container" class="space-y-3"></div>
+
+                <div class="bg-white/95 rounded-2xl p-3.5 card-elevated space-y-2.5 mt-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-red-500"></i>
+                            Hapus Riwayat Pesanan
+                        </h4>
+                        <span class="text-[10px] text-slate-400">Stok tidak berubah</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="deleteHistory('yesterday')" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-semibold py-2 rounded-xl text-[11px] transition">Kemarin</button>
+                        <button onclick="deleteHistory('last3')" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-semibold py-2 rounded-xl text-[11px] transition">3 Hari Terakhir</button>
+                        <button onclick="deleteHistory('older3')" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-semibold py-2 rounded-xl text-[11px] transition">Lebih dari 3 Hari Lalu</button>
+                        <button onclick="deleteHistory('notToday')" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-semibold py-2 rounded-xl text-[11px] transition">Di Luar Hari Ini</button>
+                        <button onclick="deleteHistory('all')" class="col-span-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2 rounded-xl text-[11px] transition">Hapus Semua Riwayat</button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -382,6 +415,7 @@
 
     <script>
         const STORAGE_KEY = 'orderSabunPro_v2';
+        const PRICES = { '100ml': 8000, '1L': 80000 };
         let appData = {
             stock: { '100ml': 50, '1L': 20 },
             orders: [],
@@ -416,6 +450,80 @@
             } catch (e) {
                 showToast('Gagal menyimpan ke memori HP.');
             }
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRupiah(num) {
+            return 'Rp' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        function dateKey(d) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function orderDateKey(o) {
+            if (o.dateISO && /^\d{4}-\d{2}-\d{2}$/.test(o.dateISO)) return o.dateISO;
+            const months = { jan:0, feb:1, mar:2, apr:3, mei:4, may:4, jun:5, jul:6, agu:7, agt:7, aug:7, sep:8, okt:9, oct:9, nov:10, des:11, dec:11 };
+            const m = String(o.date || '').trim().match(/^(\d{1,2})\s+([A-Za-z]+)/);
+            if (m) {
+                const day = parseInt(m[1], 10);
+                const mi = months[m[2].toLowerCase().slice(0, 3)];
+                if (mi !== undefined && day >= 1 && day <= 31) {
+                    const now = new Date();
+                    let d = new Date(now.getFullYear(), mi, day);
+                    if (d.getTime() > now.getTime() + 24 * 3600 * 1000) d = new Date(now.getFullYear() - 1, mi, day);
+                    return dateKey(d);
+                }
+            }
+            return dateKey(new Date());
+        }
+
+        function daysAgoKey(n) {
+            const d = new Date();
+            d.setDate(d.getDate() - n);
+            return dateKey(d);
+        }
+
+        function deleteHistory(mode) {
+            const today = dateKey(new Date());
+            const yesterday = daysAgoKey(1);
+            const threeAgo = daysAgoKey(3);
+            const labels = {
+                yesterday: 'pesanan kemarin',
+                last3: 'pesanan 3 hari terakhir',
+                older3: 'pesanan lebih dari 3 hari lalu',
+                notToday: 'pesanan di luar hari ini',
+                all: 'SEMUA riwayat pesanan'
+            };
+            const matches = o => {
+                const k = orderDateKey(o);
+                if (mode === 'yesterday') return k === yesterday;
+                if (mode === 'last3') return k >= threeAgo && k <= today;
+                if (mode === 'older3') return k < threeAgo;
+                if (mode === 'notToday') return k !== today;
+                if (mode === 'all') return true;
+                return false;
+            };
+            const targets = appData.orders.filter(matches);
+            if (targets.length === 0) {
+                showToast('Tidak ada ' + labels[mode] + ' untuk dihapus.');
+                return;
+            }
+            if (!confirm(`Hapus ${targets.length} ${labels[mode]}? Stok sabun tidak akan berubah.`)) return;
+            appData.orders = appData.orders.filter(o => !matches(o));
+            addAnnouncement('Hapus Riwayat', `${targets.length} ${labels[mode]} dihapus. Stok tidak berubah.`, 'order');
+            saveData();
+            renderAll();
+            showToast(`${targets.length} ${labels[mode]} dihapus.`);
         }
 
         function addAnnouncement(type, text, targetTab) {
@@ -507,7 +615,8 @@
                     qty,
                     note,
                     time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-                    date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+                    date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
+                    dateISO: dateKey(now)
                 };
                 appData.orders.unshift(order);
                 addAnnouncement('Pesanan Baru', `${marketplace} • ${qty} pcs (${size})${note ? ' - ' + note : ''}`, 'order');
@@ -840,6 +949,14 @@
             document.getElementById('count-manual').textContent = cManual;
             document.getElementById('order-count-badge').textContent = `${appData.orders.length} Pesanan`;
 
+            const todayKey = dateKey(new Date());
+            const todayOrders = appData.orders.filter(o => orderDateKey(o) === todayKey);
+            const todayPcs = todayOrders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0), 0);
+            const todayRevenue = todayOrders.reduce((sum, o) => sum + (parseInt(o.qty, 10) || 0) * (PRICES[o.size] || 0), 0);
+            document.getElementById('count-today').textContent = todayOrders.length;
+            document.getElementById('count-today-pcs').textContent = `${todayPcs} pcs terjual`;
+            document.getElementById('revenue-today').textContent = formatRupiah(todayRevenue);
+
             const annEl = document.getElementById('announcement-list');
             if (appData.announcements.length === 0) {
                 annEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-sky-50/50 rounded-xl border border-dashed border-sky-200">Belum ada aktivitas. Input pesanan atau stok akan muncul di sini.</div>`;
@@ -847,10 +964,10 @@
                 annEl.innerHTML = appData.announcements.map(a => `
                     <button onclick="switchTab('${a.targetTab}')" class="w-full text-left bg-sky-50/60 hover:bg-sky-100/70 border border-sky-100 rounded-xl p-3 flex items-start justify-between gap-2 transition">
                         <div>
-                            <div class="text-[10px] font-bold text-brand uppercase tracking-wide">${a.type}</div>
-                            <div class="text-xs font-medium text-slate-700 mt-0.5">${a.text}</div>
+                            <div class="text-[10px] font-bold text-brand uppercase tracking-wide">${escapeHtml(a.type)}</div>
+                            <div class="text-xs font-medium text-slate-700 mt-0.5">${escapeHtml(a.text)}</div>
                         </div>
-                        <span class="text-[10px] text-slate-400 shrink-0">${a.time}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(a.time)}</span>
                     </button>
                 `).join('');
             }
@@ -869,11 +986,12 @@
                         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between gap-3">
                             <div class="space-y-1">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">${o.marketplace}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">${escapeHtml(o.marketplace)}</span>
                                     <span class="text-xs font-extrabold text-slate-800">${o.qty} pcs • ${o.size === '100ml' ? 'Botol 100ml' : 'Botol 1 Liter'}</span>
                                 </div>
-                                ${o.note ? `<p class="text-[11px] text-slate-500">📝 ${o.note}</p>` : ''}
-                                <div class="text-[10px] text-slate-400">${o.date} • ${o.time}</div>
+                                <div class="text-[10px] font-bold text-emerald-600">${formatRupiah((parseInt(o.qty, 10) || 0) * (PRICES[o.size] || 0))}</div>
+                                ${o.note ? `<p class="text-[11px] text-slate-500">📝 ${escapeHtml(o.note)}</p>` : ''}
+                                <div class="text-[10px] text-slate-400">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button onclick="editOrder('${o.id}')" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit">
@@ -895,8 +1013,8 @@
                 notesContainer.innerHTML = appData.notes.map(n => `
                     <div class="bg-sky-50 border border-sky-200/70 rounded-2xl p-3.5 flex items-start justify-between gap-2">
                         <div>
-                            <p class="text-xs font-medium text-sky-950">${n.text}</p>
-                            <div class="text-[10px] text-sky-700/70 mt-1">${n.date}</div>
+                            <p class="text-xs font-medium text-sky-950">${escapeHtml(n.text)}</p>
+                            <div class="text-[10px] text-sky-700/70 mt-1">${escapeHtml(n.date)}</div>
                         </div>
                         <button onclick="deleteNote('${n.id}')" class="text-sky-600 hover:text-red-600 p-1">
                             <i data-lucide="x" class="w-4 h-4"></i>
@@ -909,10 +1027,6 @@
         }
 
         function initPWA() {
-            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
