@@ -213,7 +213,7 @@
                         <i data-lucide="megaphone" class="w-4 h-4 text-brand"></i>
                         Papan Pengumuman
                     </h3>
-                    <span class="text-[10px] text-slate-400">Ketuk item untuk buka</span>
+                    <span class="text-[10px] text-slate-400">Hanya dari catatan</span>
                 </div>
                 <div id="announcement-list" class="space-y-2"></div>
             </div>
@@ -520,7 +520,6 @@
             }
             if (!confirm(`Hapus ${targets.length} ${labels[mode]}? Stok sabun tidak akan berubah.`)) return;
             appData.orders = appData.orders.filter(o => !matches(o));
-            addAnnouncement('Hapus Riwayat', `${targets.length} ${labels[mode]} dihapus. Stok tidak berubah.`, 'order');
             saveData();
             renderAll();
             showToast(`${targets.length} ${labels[mode]} dihapus.`);
@@ -601,7 +600,6 @@
                     appData.stock[old.size] = (appData.stock[old.size] || 0) + old.qty;
                     appData.stock[size] = (appData.stock[size] || 0) - qty;
                     appData.orders[idx] = { ...old, marketplace, size, qty, note };
-                    addAnnouncement('Edit Pesanan', `${marketplace} • ${qty} pcs (${size})${note ? ' - ' + note : ''}`, 'order');
                     showToast(appData.stock[size] < 0 ? `Pesanan diperbarui! Stok ${size} minus (${appData.stock[size]})` : 'Pesanan berhasil diperbarui!');
                 }
                 cancelEditOrder();
@@ -619,7 +617,6 @@
                     dateISO: dateKey(now)
                 };
                 appData.orders.unshift(order);
-                addAnnouncement('Pesanan Baru', `${marketplace} • ${qty} pcs (${size})${note ? ' - ' + note : ''}`, 'order');
                 document.getElementById('order-form').reset();
                 document.getElementById('order-qty').value = 1;
                 showToast(appData.stock[size] < 0 ? `Pesanan disimpan! Stok ${size} minus (${appData.stock[size]})` : 'Pesanan disimpan & stok berkurang!');
@@ -658,7 +655,6 @@
             const o = appData.orders[idx];
             appData.stock[o.size] = (appData.stock[o.size] || 0) + o.qty;
             appData.orders.splice(idx, 1);
-            addAnnouncement('Hapus Pesanan', `${o.marketplace} • ${o.qty} pcs (${o.size}) dibatalkan & stok kembali.`, 'order');
             saveData();
             renderAll();
             showToast('Pesanan dihapus & stok dikembalikan.');
@@ -671,7 +667,6 @@
             const s1000 = isNaN(s1000Val) ? 0 : s1000Val;
             appData.stock['100ml'] = s100;
             appData.stock['1L'] = s1000;
-            addAnnouncement('Update Stok', `Botol 100ml: ${s100} pcs • Botol 1L: ${s1000} pcs`, 'stock');
             saveData();
             renderAll();
             showToast('Stok sabun berhasil diperbarui!');
@@ -698,7 +693,12 @@
         }
 
         function deleteNote(id) {
+            const note = appData.notes.find(n => n.id === id);
             appData.notes = appData.notes.filter(n => n.id !== id);
+            if (note) {
+                const idx = appData.announcements.findIndex(a => a.type === 'Catatan Baru' && a.text === note.text);
+                if (idx !== -1) appData.announcements.splice(idx, 1);
+            }
             saveData();
             renderAll();
             showToast('Catatan dihapus.');
@@ -958,10 +958,11 @@
             document.getElementById('revenue-today').textContent = formatRupiah(todayRevenue);
 
             const annEl = document.getElementById('announcement-list');
-            if (appData.announcements.length === 0) {
-                annEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-sky-50/50 rounded-xl border border-dashed border-sky-200">Belum ada aktivitas. Input pesanan atau stok akan muncul di sini.</div>`;
+            const noteAnnouncements = appData.announcements.filter(a => a.type === 'Catatan Baru');
+            if (noteAnnouncements.length === 0) {
+                annEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-sky-50/50 rounded-xl border border-dashed border-sky-200">Belum ada catatan. Tambahkan catatan penting di menu Stok & Info.</div>`;
             } else {
-                annEl.innerHTML = appData.announcements.map(a => `
+                annEl.innerHTML = noteAnnouncements.map(a => `
                     <button onclick="switchTab('${a.targetTab}')" class="w-full text-left bg-sky-50/60 hover:bg-sky-100/70 border border-sky-100 rounded-xl p-3 flex items-start justify-between gap-2 transition">
                         <div>
                             <div class="text-[10px] font-bold text-brand uppercase tracking-wide">${escapeHtml(a.type)}</div>
