@@ -239,6 +239,7 @@
                             <span id="w-meruyung-temp" class="text-2xl font-extrabold">--°C</span>
                             <span id="w-meruyung-desc" class="text-[10px] text-right leading-tight">Memuat...</span>
                         </div>
+                        <div id="w-meruyung-rain" class="text-[10px] text-sky-100 mt-1">Hujan sekarang: --%</div>
                     </div>
                     <div class="bg-white/15 rounded-xl p-3">
                         <div class="text-[11px] text-sky-100 font-medium">Cinere</div>
@@ -246,14 +247,16 @@
                             <span id="w-cinere-temp" class="text-2xl font-extrabold">--°C</span>
                             <span id="w-cinere-desc" class="text-[10px] text-right leading-tight">Memuat...</span>
                         </div>
+                        <div id="w-cinere-rain" class="text-[10px] text-sky-100 mt-1">Hujan sekarang: --%</div>
                     </div>
                 </div>
 
                 <div class="pt-1 border-t border-white/20">
-                    <div class="text-[10px] font-semibold text-sky-100 mb-2">Prakiraan Per Jam (Meruyung &amp; Cinere):</div>
+                    <div class="text-[10px] font-semibold text-sky-100 mb-2">Prakiraan Per Jam • Meruyung (angka kecil = Cinere):</div>
                     <div id="weather-hourly-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                         <div class="text-[11px] text-white/80">Memuat jadwal cuaca...</div>
                     </div>
+                    <div id="weather-updated" class="text-[9px] text-sky-100/80 mt-2">Belum diperbarui</div>
                 </div>
             </div>
 
@@ -868,66 +871,99 @@
 
         function weatherCodeToText(code) {
             if (code === 0) return 'Cerah';
-            if (code <= 3) return 'Berawan';
-            if (code <= 48) return 'Berkabut';
-            if (code <= 67) return 'Hujan Ringan';
-            if (code <= 82) return 'Hujan Sedang';
-            return 'Hujan Petir';
+            if (code === 1) return 'Cerah Berawan';
+            if (code === 2) return 'Berawan';
+            if (code === 3) return 'Mendung';
+            if (code === 45 || code === 48) return 'Berkabut';
+            if (code >= 51 && code <= 57) return 'Gerimis';
+            if (code >= 61 && code <= 67) return 'Hujan';
+            if (code >= 71 && code <= 77) return 'Salju';
+            if (code >= 80 && code <= 82) return 'Hujan Lebat';
+            if (code >= 85 && code <= 86) return 'Hujan Salju';
+            if (code >= 95) return 'Hujan Petir';
+            return 'Berawan';
         }
 
         function weatherCodeToIcon(code) {
             if (code === 0) return '☀️';
+            if (code === 1) return '🌤️';
             if (code <= 3) return '⛅';
-            if (code <= 48) return '🌫️';
-            if (code <= 67) return '🌦️';
-            if (code <= 82) return '🌧️';
-            return '⛈️';
+            if (code === 45 || code === 48) return '🌫️';
+            if (code >= 51 && code <= 57) return '🌦️';
+            if (code >= 61 && code <= 67) return '🌧️';
+            if (code >= 71 && code <= 86) return '🌨️';
+            if (code >= 95) return '⛈️';
+            return '⛅';
         }
 
         async function fetchWeather() {
             try {
-                const urlM = 'https://api.open-meteo.com/v1/forecast?latitude=-6.3822&longitude=106.7747&current=temperature_2m,relative_humidity_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Asia%2FJakarta&forecast_days=2';
-                const urlC = 'https://api.open-meteo.com/v1/forecast?latitude=-6.3324&longitude=106.7820&current=temperature_2m,relative_humidity_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Asia%2FJakarta&forecast_days=2';
+                const base = 'https://api.open-meteo.com/v1/forecast?current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Asia%2FJakarta&forecast_days=2';
+                const urlM = `${base}&latitude=-6.3822&longitude=106.7747`;
+                const urlC = `${base}&latitude=-6.3314&longitude=106.7837`;
                 const [resM, resC] = await Promise.all([fetch(urlM), fetch(urlC)]);
                 const dataM = await resM.json();
                 const dataC = await resC.json();
 
+                const findNowIndex = (data) => {
+                    if (!data.hourly || !data.hourly.time) return 0;
+                    const idx = data.hourly.time.indexOf((data.current && data.current.time ? data.current.time : '').slice(0, 13) + ':00');
+                    if (idx !== -1) return idx;
+                    const now = new Date();
+                    const pad = n => String(n).padStart(2, '0');
+                    const prefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}`;
+                    const i = data.hourly.time.findIndex(t => t.startsWith(prefix));
+                    return i === -1 ? 0 : i;
+                };
+                const idxM = findNowIndex(dataM);
+                const idxC = findNowIndex(dataC);
+                const rainNow = (data, idx) => (data.hourly && data.hourly.precipitation_probability && data.hourly.precipitation_probability[idx] != null) ? data.hourly.precipitation_probability[idx] : 0;
+
                 if (dataM.current) {
+                    const feels = dataM.current.apparent_temperature != null ? ` • Terasa ${Math.round(dataM.current.apparent_temperature)}°C` : '';
                     document.getElementById('w-meruyung-temp').textContent = Math.round(dataM.current.temperature_2m) + '°C';
-                    document.getElementById('w-meruyung-desc').textContent = `${weatherCodeToText(dataM.current.weather_code)} • ${dataM.current.relative_humidity_2m}%`;
+                    document.getElementById('w-meruyung-desc').textContent = `${weatherCodeToText(dataM.current.weather_code)} • ${dataM.current.relative_humidity_2m}%${feels}`;
+                    document.getElementById('w-meruyung-rain').textContent = `Hujan sekarang: ${rainNow(dataM, idxM)}%`;
                 }
                 if (dataC.current) {
+                    const feels = dataC.current.apparent_temperature != null ? ` • Terasa ${Math.round(dataC.current.apparent_temperature)}°C` : '';
                     document.getElementById('w-cinere-temp').textContent = Math.round(dataC.current.temperature_2m) + '°C';
-                    document.getElementById('w-cinere-desc').textContent = `${weatherCodeToText(dataC.current.weather_code)} • ${dataC.current.relative_humidity_2m}%`;
+                    document.getElementById('w-cinere-desc').textContent = `${weatherCodeToText(dataC.current.weather_code)} • ${dataC.current.relative_humidity_2m}%${feels}`;
+                    document.getElementById('w-cinere-rain').textContent = `Hujan sekarang: ${rainNow(dataC, idxC)}%`;
                 }
 
                 if (dataM.hourly && dataM.hourly.time) {
-                    const now = new Date();
-                    const pad = n => String(n).padStart(2, '0');
-                    const currentPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}`;
-                    let startIdx = dataM.hourly.time.findIndex(t => t.startsWith(currentPrefix));
-                    if (startIdx === -1) startIdx = 0;
-
                     let html = '';
-                    for (let i = startIdx; i < startIdx + 12 && i < dataM.hourly.time.length; i++) {
-                        const jam = dataM.hourly.time[i].slice(11, 16);
-                        const tempM = Math.round(dataM.hourly.temperature_2m[i]);
-                        const codeM = dataM.hourly.weather_code[i];
-                        const probM = dataM.hourly.precipitation_probability ? dataM.hourly.precipitation_probability[i] : 0;
-                        const probC = (dataC.hourly && dataC.hourly.precipitation_probability) ? dataC.hourly.precipitation_probability[i] : probM;
-                        const maxProb = Math.max(probM, probC);
-                        const isRain = codeM >= 51 || maxProb >= 40;
+                    const nowHour = new Date();
+                    nowHour.setMinutes(0, 0, 0);
+                    for (let step = 0; step < 12; step++) {
+                        const iM = idxM + step;
+                        const iC = idxC + step;
+                        if (iM >= dataM.hourly.time.length) break;
+                        const timeStr = dataM.hourly.time[iM];
+                        const jam = timeStr.slice(11, 16);
+                        const tempM = Math.round(dataM.hourly.temperature_2m[iM]);
+                        const codeM = dataM.hourly.weather_code[iM];
+                        const probM = dataM.hourly.precipitation_probability ? dataM.hourly.precipitation_probability[iM] : 0;
+                        const hasC = dataC.hourly && dataC.hourly.time && iC < dataC.hourly.time.length && dataC.hourly.time[iC] === timeStr;
+                        const tempC = hasC ? Math.round(dataC.hourly.temperature_2m[iC]) : null;
+                        const probC = hasC && dataC.hourly.precipitation_probability ? dataC.hourly.precipitation_probability[iC] : null;
+                        const isRain = codeM >= 51 || probM >= 40 || (probC != null && probC >= 40);
+                        const label = step === 0 ? 'Sekarang' : jam;
                         html += `
-                            <div class="shrink-0 w-[72px] bg-white/15 rounded-xl p-2 text-center border ${isRain ? 'border-sky-200/70 bg-white/25' : 'border-transparent'}">
-                                <div class="text-[10px] font-semibold text-sky-100">${i === startIdx ? 'Sekarang' : jam}</div>
+                            <div class="shrink-0 w-[78px] bg-white/15 rounded-xl p-2 text-center border ${isRain ? 'border-sky-200/70 bg-white/25' : 'border-transparent'}">
+                                <div class="text-[10px] font-semibold text-sky-100">${label}</div>
                                 <div class="text-lg my-0.5">${weatherCodeToIcon(codeM)}</div>
-                                <div class="text-xs font-bold">${tempM}°</div>
-                                <div class="text-[9px] text-sky-100">Hujan ${maxProb}%</div>
+                                <div class="text-xs font-bold">${tempM}° <span class="text-[10px] font-medium text-sky-100">/ ${tempC != null ? tempC + '°' : '--'}</span></div>
+                                <div class="text-[9px] text-sky-100">Hujan M ${probM}%</div>
+                                <div class="text-[9px] text-sky-100">C ${probC != null ? probC + '%' : '--'}</div>
                             </div>
                         `;
                     }
                     document.getElementById('weather-hourly-list').innerHTML = html;
                 }
+                const upd = new Date();
+                document.getElementById('weather-updated').textContent = `Diperbarui ${upd.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB • sumber: Open-Meteo`;
             } catch (e) {
                 document.getElementById('w-meruyung-desc').textContent = 'Offline';
                 document.getElementById('w-cinere-desc').textContent = 'Offline';
