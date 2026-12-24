@@ -453,8 +453,26 @@
         </div>
     </nav>
 
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-sky-950/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 hidden transition-opacity">
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-sky-950/95 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 hidden transition-opacity">
         Notifikasi
+    </div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-5">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="font-bold text-slate-800">Konfirmasi</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" id="confirm-cancel" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
+                <button type="button" id="confirm-ok" class="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl text-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -1301,10 +1319,10 @@
                                 <div class="text-xs text-slate-400">${escapeHtml(o.date)} • ${escapeHtml(o.time)}</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="editOrder('${o.id}')" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit">
+                                <button onclick="editOrder('${escapeHtml(o.id)}')" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-                                <button onclick="deleteOrder('${o.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition" title="Hapus">
+                                <button onclick="deleteOrder('${escapeHtml(o.id)}')" class="p-2 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition" title="Hapus">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -1323,7 +1341,7 @@
                             <p class="text-xs font-medium text-sky-950">${escapeHtml(n.text)}</p>
                             <div class="text-xs text-sky-700/70 mt-1">${escapeHtml(n.date)}</div>
                         </div>
-                        <button onclick="deleteNote('${n.id}')" class="text-sky-600 hover:text-red-600 p-1">
+                        <button onclick="deleteNote('${escapeHtml(n.id)}')" class="text-sky-600 hover:text-red-600 p-1">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -1335,9 +1353,7 @@
 
         function initPWA() {
             if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('sw.js').catch(() => {});
-                });
+                navigator.serviceWorker.register('sw.js').catch(() => {});
             }
         }
 

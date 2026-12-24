@@ -1,16 +1,26 @@
-const CACHE = 'ordersabun-v2';
+const CACHE = 'ordersabun-v3';
 const SHELL = ['./', './index.html', './icon.svg', './icon-192.png', './icon-512.png', './manifest.json'];
-const CDN = [
+const CDN_ASSETS = [
   'https://cdn.tailwindcss.com',
   'https://unpkg.com/lucide@latest',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
 ];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+async function cacheExternal(c) {
+  await Promise.all(CDN_ASSETS.map(async (u) => {
+    try {
+      const res = await fetch(new Request(u, { mode: 'no-cors' }));
+      if (res) await c.put(new Request(u), res);
+    } catch (e) {}
+  }));
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(SHELL).catch(() => {});
-    await Promise.all(CDN.map(u => c.add(u).catch(() => {})));
+    await cacheExternal(c);
     self.skipWaiting();
   })());
 });
@@ -31,23 +41,24 @@ self.addEventListener('fetch', (e) => {
 
   if (isHTML) {
     e.respondWith((async () => {
+      const c = await caches.open(CACHE);
       try {
         const fresh = await fetch(req);
-        const c = await caches.open(CACHE);
-        c.put('./index.html', fresh.clone());
+        if (fresh && fresh.ok) c.put('./index.html', fresh.clone());
         return fresh;
       } catch (err) {
-        const c = await caches.open(CACHE);
         return (await c.match('./index.html')) || (await c.match('./')) || Response.error();
       }
     })());
     return;
   }
 
-  if (url.origin === self.location.origin || CDN.some(u => req.url.startsWith(u.split('?')[0]))) {
+  const sameOrigin = url.origin === self.location.origin;
+  const allowedHost = CDN_HOSTS.indexOf(url.hostname) !== -1;
+  if (sameOrigin || allowedHost) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      const hit = await c.match(req);
+      const hit = await c.match(req, { ignoreSearch: allowedHost });
       if (hit) return hit;
       try {
         const res = await fetch(req);
