@@ -8,10 +8,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OrderSabun">
-    <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+    <link rel="manifest" href="manifest.json?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -60,6 +60,8 @@
         .btn-size.active { background: #0284c7; color: #fff; border-color: #0284c7; }
         #confirm-modal { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
         .banner-warn { border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; }
+        #nav-home .nav-home-icon { opacity: 0.55; filter: saturate(0.7); }
+        #nav-home.text-brand .nav-home-icon { opacity: 1; filter: none; }
     </style>
 </head>
 <body class="text-slate-800 pb-24">
@@ -67,8 +69,8 @@
     <header class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white sticky top-0 z-40 shadow-lg shadow-sky-600/25">
         <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shadow-inner border border-white/20">
-                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                <div class="w-10 h-10 rounded-xl bg-white/20 overflow-hidden flex items-center justify-center shadow-inner border border-white/30 shrink-0">
+                    <img src="icon-beranda.png" alt="Sabun Cair Belerang" class="w-full h-full object-cover">
                 </div>
                 <div>
                     <h1 class="font-extrabold text-sm leading-tight tracking-tight">OrderSabun Pro</h1>
@@ -439,7 +441,7 @@
     <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sky-100 z-40 safe-bottom shadow-[0_-6px_18px_rgba(2,132,199,0.08)]">
         <div class="max-w-md mx-auto grid grid-cols-3">
             <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-brand">
-                <i data-lucide="home" class="w-5 h-5"></i>
+                <img src="icon-beranda.png" alt="" aria-hidden="true" class="nav-home-icon w-7 h-7 rounded-lg object-cover ring-2 ring-sky-200 shadow-sm transition">
                 <span class="text-sm font-bold">Beranda</span>
             </button>
             <button onclick="switchTab('order')" id="nav-order" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400">
