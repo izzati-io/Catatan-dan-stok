@@ -658,17 +658,84 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-sm font-semibold text-slate-600 mb-1">Kategori</label>
-                    <select id="asset-category" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                        <option value="Packing">Packing</option>
-                        <option value="Wadah">Wadah</option>
-                        <option value="ATK">ATK</option>
-                        <option value="Kebersihan">Kebersihan</option>
-                        <option value="Lainnya">Lainnya</option>
-                    </select>
+                    <input type="text" id="asset-category" list="asset-category-list" maxlength="24" placeholder="Isi sendiri" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <datalist id="asset-category-list">
+                        <option value="Packing"></option>
+                        <option value="Wadah"></option>
+                        <option value="ATK"></option>
+                        <option value="Kebersihan"></option>
+                        <option value="Lainnya"></option>
+                    </datalist>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-600 mb-1">Satuan</label>
-                    <input type="text" id="asset-unit" value="pcs" maxlength="12" placeholder="pcs / roll / buah" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    <select id="asset-unit" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                        <optgroup label="Umum">
+                            <option value="pcs" selected>pcs</option>
+                            <option value="buah">buah</option>
+                            <option value="unit">unit</option>
+                            <option value="biji">biji</option>
+                            <option value="set">set</option>
+                            <option value="pasang">pasang</option>
+                            <option value="paket">paket</option>
+                        </optgroup>
+                        <optgroup label="Kemasan">
+                            <option value="pack">pack</option>
+                            <option value="pak">pak</option>
+                            <option value="bungkus">bungkus</option>
+                            <option value="sachet">sachet</option>
+                            <option value="pouch">pouch</option>
+                            <option value="tube">tube</option>
+                            <option value="botol">botol</option>
+                            <option value="jerigen">jerigen</option>
+                            <option value="galon">galon</option>
+                            <option value="kaleng">kaleng</option>
+                            <option value="kotak">kotak</option>
+                            <option value="box">box</option>
+                            <option value="dus">dus</option>
+                            <option value="karton">karton</option>
+                            <option value="tray">tray</option>
+                            <option value="bal">bal</option>
+                            <option value="ikat">ikat</option>
+                        </optgroup>
+                        <optgroup label="Gulungan &amp; Lembar">
+                            <option value="roll">roll</option>
+                            <option value="gulung">gulung</option>
+                            <option value="lembar">lembar</option>
+                            <option value="helai">helai</option>
+                            <option value="batang">batang</option>
+                            <option value="rim">rim</option>
+                            <option value="lusin">lusin</option>
+                            <option value="kodi">kodi</option>
+                            <option value="gross">gross</option>
+                        </optgroup>
+                        <optgroup label="Panjang">
+                            <option value="mm">mm</option>
+                            <option value="cm">cm</option>
+                            <option value="meter">meter</option>
+                        </optgroup>
+                        <optgroup label="Berat">
+                            <option value="gram">gram</option>
+                            <option value="ons">ons</option>
+                            <option value="kg">kg</option>
+                            <option value="kuintal">kuintal</option>
+                            <option value="ton">ton</option>
+                        </optgroup>
+                        <optgroup label="Isi / Volume">
+                            <option value="ml">ml</option>
+                            <option value="liter">liter</option>
+                            <option value="cc">cc</option>
+                        </optgroup>
+                        <optgroup label="Lainnya">
+                            <option value="drum">drum</option>
+                            <option value="ember">ember</option>
+                            <option value="sak">sak</option>
+                            <option value="karung">karung</option>
+                            <option value="tabung">tabung</option>
+                            <option value="potong">potong</option>
+                            <option value="tandan">tandan</option>
+                        </optgroup>
+                    </select>
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
@@ -687,9 +754,9 @@
             </div>
             <p class="text-[11px] text-slate-400 -mt-1.5">Jika stok ≤ batas minimum, barang masuk daftar belanja sebanyak kekurangan hingga target stok.</p>
             <div>
-                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Rp)</label>
-                <input type="number" id="asset-price" min="0" step="100" value="0" placeholder="0" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
-                <p class="text-[11px] text-slate-400 mt-1">Dipakai untuk menghitung uang yang perlu disediakan.</p>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Opsional)</label>
+                <input type="number" id="asset-price" min="0" step="100" placeholder="Kosongkan jika belum tahu" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                <p class="text-[11px] text-slate-400 mt-1">Boleh dikosongkan. Isi jika ingin menghitung perkiraan uang belanja.</p>
             </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
@@ -725,12 +792,78 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-600 mb-1">Satuan</label>
-                    <input type="text" id="shopping-unit" value="pcs" maxlength="12" placeholder="pcs / roll / pack" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    <select id="shopping-unit" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                        <optgroup label="Umum">
+                            <option value="pcs" selected>pcs</option>
+                            <option value="buah">buah</option>
+                            <option value="unit">unit</option>
+                            <option value="biji">biji</option>
+                            <option value="set">set</option>
+                            <option value="pasang">pasang</option>
+                            <option value="paket">paket</option>
+                        </optgroup>
+                        <optgroup label="Kemasan">
+                            <option value="pack">pack</option>
+                            <option value="pak">pak</option>
+                            <option value="bungkus">bungkus</option>
+                            <option value="sachet">sachet</option>
+                            <option value="pouch">pouch</option>
+                            <option value="tube">tube</option>
+                            <option value="botol">botol</option>
+                            <option value="jerigen">jerigen</option>
+                            <option value="galon">galon</option>
+                            <option value="kaleng">kaleng</option>
+                            <option value="kotak">kotak</option>
+                            <option value="box">box</option>
+                            <option value="dus">dus</option>
+                            <option value="karton">karton</option>
+                            <option value="tray">tray</option>
+                            <option value="bal">bal</option>
+                            <option value="ikat">ikat</option>
+                        </optgroup>
+                        <optgroup label="Gulungan &amp; Lembar">
+                            <option value="roll">roll</option>
+                            <option value="gulung">gulung</option>
+                            <option value="lembar">lembar</option>
+                            <option value="helai">helai</option>
+                            <option value="batang">batang</option>
+                            <option value="rim">rim</option>
+                            <option value="lusin">lusin</option>
+                            <option value="kodi">kodi</option>
+                            <option value="gross">gross</option>
+                        </optgroup>
+                        <optgroup label="Panjang">
+                            <option value="mm">mm</option>
+                            <option value="cm">cm</option>
+                            <option value="meter">meter</option>
+                        </optgroup>
+                        <optgroup label="Berat">
+                            <option value="gram">gram</option>
+                            <option value="ons">ons</option>
+                            <option value="kg">kg</option>
+                            <option value="kuintal">kuintal</option>
+                            <option value="ton">ton</option>
+                        </optgroup>
+                        <optgroup label="Isi / Volume">
+                            <option value="ml">ml</option>
+                            <option value="liter">liter</option>
+                            <option value="cc">cc</option>
+                        </optgroup>
+                        <optgroup label="Lainnya">
+                            <option value="drum">drum</option>
+                            <option value="ember">ember</option>
+                            <option value="sak">sak</option>
+                            <option value="karung">karung</option>
+                            <option value="tabung">tabung</option>
+                            <option value="potong">potong</option>
+                            <option value="tandan">tandan</option>
+                        </optgroup>
+                    </select>
                 </div>
             </div>
             <div>
-                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Rp)</label>
-                <input type="number" id="shopping-price" min="0" step="100" value="0" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Opsional)</label>
+                <input type="number" id="shopping-price" min="0" step="100" placeholder="Kosongkan jika belum tahu" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
             </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
@@ -763,8 +896,8 @@
                     <input type="number" id="buy-qty" min="1" value="1" required oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-600 mb-1">Harga per Satuan</label>
-                    <input type="number" id="buy-price" min="0" step="100" value="0" required oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Harga per Satuan (Opsional)</label>
+                    <input type="number" id="buy-price" min="0" step="100" placeholder="Kosongkan jika belum tahu" oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
                 </div>
             </div>
             <div class="bg-orange-50 border border-orange-200/70 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
@@ -810,7 +943,7 @@
             return {
                 id: String((a && a.id) || ('ast_' + Date.now() + Math.floor(Math.random() * 1000))),
                 name: String((a && a.name) || 'Aset').trim() || 'Aset',
-                category: ASSET_CATEGORIES.includes(a && a.category) ? a.category : 'Lainnya',
+                category: (String((a && a.category) || '').trim().slice(0, 24)) || 'Lainnya',
                 qty,
                 unit: String((a && a.unit) || 'pcs').trim() || 'pcs',
                 minStock,
@@ -1685,6 +1818,19 @@
             botol: { name: 'Botol 100ml', category: 'Wadah', unit: 'pcs', qty: 0, minStock: 20, targetStock: 100, price: 2500, note: '' }
         };
 
+        function setUnitSelect(selectEl, unit) {
+            if (!selectEl) return;
+            const val = String(unit || 'pcs').trim() || 'pcs';
+            const exists = Array.from(selectEl.options || []).some(o => o.value === val);
+            if (!exists) {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                selectEl.appendChild(opt);
+            }
+            selectEl.value = val;
+        }
+
         function openAssetModal(id, templateKey) {
             const a = id ? getAssetById(id) : null;
             const tpl = !a && templateKey ? ASSET_TEMPLATES[templateKey] : null;
@@ -1692,16 +1838,16 @@
             document.getElementById('asset-modal-title').textContent = a ? 'Edit Aset Barang' : 'Tambah Aset Barang';
             document.getElementById('asset-edit-id').value = a ? a.id : '';
             document.getElementById('asset-name').value = src ? src.name : '';
-            document.getElementById('asset-category').value = src ? src.category : 'Packing';
-            document.getElementById('asset-unit').value = src ? src.unit : 'pcs';
+            document.getElementById('asset-category').value = src ? src.category : '';
+            setUnitSelect(document.getElementById('asset-unit'), src ? src.unit : 'pcs');
             document.getElementById('asset-qty').value = src ? src.qty : 0;
             document.getElementById('asset-min').value = src ? src.minStock : 2;
             document.getElementById('asset-target').value = src ? src.targetStock : 5;
-            document.getElementById('asset-price').value = src ? src.price : 0;
+            document.getElementById('asset-price').value = (src && toNumber(src.price, 0) > 0) ? src.price : '';
             document.getElementById('asset-note').value = src ? src.note : '';
             showModal('asset-modal');
             setTimeout(() => {
-                const focusEl = tpl ? document.getElementById('asset-price') : document.getElementById('asset-name');
+                const focusEl = (tpl && toNumber(src.price, 0) > 0) ? document.getElementById('asset-price') : document.getElementById('asset-name');
                 if (focusEl) focusEl.focus();
             }, 60);
         }
@@ -1726,7 +1872,7 @@
                 id: old ? old.id : undefined,
                 name,
                 category: document.getElementById('asset-category').value,
-                unit: document.getElementById('asset-unit').value.trim() || 'pcs',
+                unit: document.getElementById('asset-unit').value || 'pcs',
                 qty: Math.max(0, Math.round(toNumber(document.getElementById('asset-qty').value, 0))),
                 minStock,
                 targetStock,
@@ -1789,8 +1935,8 @@
             document.getElementById('shopping-edit-id').value = s ? s.id : '';
             document.getElementById('shopping-name').value = s ? s.name : '';
             document.getElementById('shopping-qty').value = s ? s.qty : 1;
-            document.getElementById('shopping-unit').value = s ? s.unit : 'pcs';
-            document.getElementById('shopping-price').value = s ? s.price : 0;
+            setUnitSelect(document.getElementById('shopping-unit'), s ? s.unit : 'pcs');
+            document.getElementById('shopping-price').value = (s && toNumber(s.price, 0) > 0) ? s.price : '';
             document.getElementById('shopping-note').value = s ? s.note : '';
             showModal('shopping-modal');
             setTimeout(() => { const f = document.getElementById('shopping-name'); if (f) f.focus(); }, 60);
@@ -1812,7 +1958,7 @@
                 id: id || undefined,
                 name,
                 qty: Math.max(1, Math.round(toNumber(document.getElementById('shopping-qty').value, 1))),
-                unit: document.getElementById('shopping-unit').value.trim() || 'pcs',
+                unit: document.getElementById('shopping-unit').value || 'pcs',
                 price: Math.max(0, toNumber(document.getElementById('shopping-price').value, 0)),
                 note: document.getElementById('shopping-note').value.trim()
             });
@@ -1855,7 +2001,7 @@
             document.getElementById('buy-id').value = refId;
             document.getElementById('buy-item-name').textContent = item.name;
             document.getElementById('buy-qty').value = item.qty;
-            document.getElementById('buy-price').value = item.price;
+            document.getElementById('buy-price').value = toNumber(item.price, 0) > 0 ? item.price : '';
             updateBuyTotal();
             showModal('buy-modal');
             setTimeout(() => { const f = document.getElementById('buy-qty'); if (f) { f.focus(); f.select(); } }, 60);
@@ -1885,7 +2031,7 @@
                 name = a.name;
                 unit = a.unit;
                 a.qty += qty;
-                a.price = price;
+                if (price > 0) a.price = price;
                 a.updatedAt = Date.now();
                 const stillLow = isAssetLow(a);
                 appData.shoppingHistory.unshift({
@@ -2018,11 +2164,19 @@
             // ===== DAFTAR ASET =====
             const catWrap = document.getElementById('asset-category-chips');
             if (catWrap) {
-                const cats = ['Semua'].concat(ASSET_CATEGORIES);
+                const usedCats = [];
+                assets.forEach(a => {
+                    const c = (a.category || 'Lainnya');
+                    if (!usedCats.includes(c)) usedCats.push(c);
+                });
+                const orderedCats = ASSET_CATEGORIES.filter(c => usedCats.includes(c))
+                    .concat(usedCats.filter(c => !ASSET_CATEGORIES.includes(c)).sort((x, y) => x.localeCompare(y, 'id')));
+                if (assetCategoryFilter !== 'Semua' && !orderedCats.includes(assetCategoryFilter)) assetCategoryFilter = 'Semua';
+                const cats = ['Semua'].concat(orderedCats);
                 catWrap.innerHTML = cats.map(cat => {
-                    const count = cat === 'Semua' ? assets.length : assets.filter(a => a.category === cat).length;
+                    const count = cat === 'Semua' ? assets.length : assets.filter(a => (a.category || 'Lainnya') === cat).length;
                     const on = assetCategoryFilter === cat;
-                    return `<button onclick="setAssetCategoryFilter('${cat}')" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition ${on ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-500 border-sky-200'}">${cat} (${count})</button>`;
+                    return `<button type="button" data-cat="${escapeHtml(cat)}" onclick="setAssetCategoryFilter(this.dataset.cat)" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition ${on ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-500 border-sky-200'}">${escapeHtml(cat)} (${count})</button>`;
                 }).join('');
             }
 
@@ -2042,7 +2196,7 @@
                         </div>`;
                 } else {
                     const filtered = assets.filter(a => {
-                        const okCat = assetCategoryFilter === 'Semua' || a.category === assetCategoryFilter;
+                        const okCat = assetCategoryFilter === 'Semua' || (a.category || 'Lainnya') === assetCategoryFilter;
                         const okSearch = !assetSearchQuery || a.name.toLowerCase().includes(assetSearchQuery) || a.note.toLowerCase().includes(assetSearchQuery);
                         return okCat && okSearch;
                     });
@@ -2074,11 +2228,11 @@
                                             <span class="text-3xl font-extrabold ${low ? 'text-amber-700' : 'text-slate-800'} leading-none">${a.qty}</span>
                                             <span class="text-xs font-semibold text-slate-500">${escapeHtml(a.unit)} tersedia</span>
                                         </div>
-                                        <div class="text-xs text-slate-500 mt-1.5">Min ${a.minStock} • Target ${a.targetStock} • ${formatRupiah(a.price)}/${escapeHtml(a.unit)}</div>
+                                        <div class="text-xs text-slate-500 mt-1.5">Min ${a.minStock} • Target ${a.targetStock} • ${a.price > 0 ? `${formatRupiah(a.price)}/${escapeHtml(a.unit)}` : 'Harga belum diisi'}</div>
                                     </div>
                                     <div class="text-right shrink-0">
                                         <div class="text-[11px] text-slate-400">Nilai stok</div>
-                                        <div class="text-sm font-extrabold text-slate-700">${formatRupiah(a.qty * a.price)}</div>
+                                        <div class="text-sm font-extrabold text-slate-700">${a.price > 0 ? formatRupiah(a.qty * a.price) : '—'}</div>
                                     </div>
                                 </div>
                                 <div>
@@ -2104,7 +2258,8 @@
 
             // ===== DAFTAR BELANJA =====
             setText('shopping-budget-total', formatRupiah(totals.total));
-            setText('shopping-budget-detail', `Otomatis ${formatRupiah(totals.auto)} • Manual ${formatRupiah(totals.manual)}`);
+            const unpricedCount = items.filter(i => toNumber(i.price, 0) <= 0).length;
+            setText('shopping-budget-detail', `Otomatis ${formatRupiah(totals.auto)} • Manual ${formatRupiah(totals.manual)}${unpricedCount > 0 ? ` • ${unpricedCount} barang belum ada harga` : ''}`);
             setText('shopping-summary-count', `${activeCount} barang perlu dibeli`);
 
             ['Semua', 'Otomatis', 'Manual'].forEach(f => {
@@ -2151,8 +2306,8 @@
                                         </div>
                                     </div>
                                     <div class="text-right shrink-0">
-                                        <div class="text-base font-extrabold text-slate-800">${formatRupiah(i.total)}</div>
-                                        <div class="text-[11px] text-slate-400">${i.qty} ${escapeHtml(i.unit)} × ${formatRupiah(i.price)}</div>
+                                        <div class="${i.price > 0 ? 'text-base font-extrabold text-slate-800' : 'text-xs font-bold text-slate-400'}">${i.price > 0 ? formatRupiah(i.total) : 'Belum ada harga'}</div>
+                                        <div class="text-[11px] text-slate-400">${i.qty} ${escapeHtml(i.unit)} × ${i.price > 0 ? formatRupiah(i.price) : 'harga ?'}</div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2">
