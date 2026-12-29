@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=12">
+    <link rel="stylesheet" href="app.css?v=13">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -84,11 +84,6 @@
             <div id="banner-lowstock" class="hidden banner-warn rounded-2xl px-3.5 py-3 text-sm font-semibold flex items-start gap-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4 mt-0.5 shrink-0"></i>
                 <span id="banner-lowstock-text"></span>
-            </div>
-            <div id="banner-backup" class="hidden banner-warn rounded-2xl px-3.5 py-3 text-sm font-semibold flex items-start gap-2">
-                <i data-lucide="hard-drive-download" class="w-4 h-4 mt-0.5 shrink-0"></i>
-                <span id="banner-backup-text"></span>
-                <button onclick="exportData()" class="ml-auto shrink-0 bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Backup</button>
             </div>
             <div class="bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white rounded-3xl p-4 card-hero-blue space-y-2.5 border border-white/30">
                 <div class="flex items-center justify-between">
@@ -4207,18 +4202,6 @@
                 lowBanner.classList.remove('hidden');
             } else {
                 lowBanner.classList.add('hidden');
-            }
-
-            const lastBackup = getLastBackupAt();
-            const backupBanner = document.getElementById('banner-backup');
-            const totalOrders = appData.orders.length;
-            if (totalOrders > 0 && (!lastBackup || Date.now() - lastBackup > 7 * 24 * 3600 * 1000)) {
-                document.getElementById('banner-backup-text').textContent = lastBackup
-                    ? `Data ${totalOrders} pesanan belum dibackup lebih dari 7 hari.`
-                    : `Data ${totalOrders} pesanan belum pernah dibackup.`;
-                backupBanner.classList.remove('hidden');
-            } else {
-                backupBanner.classList.add('hidden');
             }
 
             const badge100 = document.getElementById('badge-low-100');
