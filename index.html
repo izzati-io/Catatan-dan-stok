@@ -229,6 +229,31 @@
             <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                        <i data-lucide="archive" class="w-4 h-4 text-brand"></i>
+                        Aset &amp; Daftar Belanja
+                    </h3>
+                    <span class="text-xs text-slate-400">Sinkron otomatis</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="openAssetSection('assets')" class="text-left bg-teal-50 border border-teal-200/70 rounded-2xl p-3 hover:bg-teal-100/70 transition">
+                        <div class="text-sm font-semibold text-teal-700">Aset Menipis</div>
+                        <div class="mt-0.5 flex items-baseline gap-1">
+                            <span id="home-asset-low" class="text-2xl font-extrabold text-teal-800">0</span>
+                            <span class="text-sm text-teal-600">item</span>
+                        </div>
+                        <div id="home-asset-total" class="text-sm text-teal-700">0 jenis aset</div>
+                    </button>
+                    <button onclick="openAssetSection('shopping')" class="text-left bg-amber-50 border border-amber-200/70 rounded-2xl p-3 hover:bg-amber-100/70 transition">
+                        <div class="text-sm font-semibold text-amber-700">Uang Disiapkan</div>
+                        <div id="home-budget-total" class="text-lg font-extrabold text-amber-800 mt-0.5 leading-tight">Rp0</div>
+                        <div id="home-budget-count" class="text-sm text-amber-700">0 barang belanja</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                         <i data-lucide="megaphone" class="w-4 h-4 text-brand"></i>
                         Papan Pengumuman
                     </h3>
@@ -436,21 +461,158 @@
             </div>
         </section>
 
+        <!-- TAB 4: ASET & BELANJA -->
+        <section id="tab-assets" class="hidden space-y-4">
+            <div class="bg-gradient-to-br from-teal-500 via-emerald-500 to-green-600 text-white rounded-3xl p-4 card-hero-blue space-y-3 border border-white/25">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="font-extrabold text-base leading-tight flex items-center gap-2">
+                            <i data-lucide="archive" class="w-5 h-5"></i>
+                            Aset &amp; Belanja
+                        </h2>
+                        <p class="text-xs text-emerald-50 mt-1">Aset, sisa stok sabun &amp; daftar belanja tersinkron otomatis.</p>
+                    </div>
+                    <span class="text-[11px] font-bold bg-white/20 px-2.5 py-1 rounded-full border border-white/20 whitespace-nowrap">Otomatis</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-white/15 rounded-2xl p-3 border border-white/15">
+                        <div class="text-xs text-emerald-50 font-semibold">Aset Perlu Dibeli</div>
+                        <div class="text-2xl font-extrabold mt-0.5"><span id="asset-low-count">0</span> <span class="text-xs font-medium">item</span></div>
+                    </div>
+                    <div class="bg-white/15 rounded-2xl p-3 border border-white/15">
+                        <div class="text-xs text-emerald-50 font-semibold">Uang Disiapkan</div>
+                        <div id="asset-budget-total" class="text-xl font-extrabold mt-1 leading-tight">Rp0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-white/95 p-1.5 rounded-2xl border border-sky-100 card-elevated">
+                <button onclick="setAssetView('assets')" id="asset-tab-assets" class="rounded-xl py-2.5 text-sm font-bold bg-teal-600 text-white flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="package" class="w-4 h-4"></i> Daftar Aset
+                </button>
+                <button onclick="setAssetView('shopping')" id="asset-tab-shopping" class="rounded-xl py-2.5 text-sm font-bold text-slate-600 flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i> Daftar Belanja
+                    <span id="shopping-tab-count" class="hidden min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold items-center justify-center">0</span>
+                </button>
+            </div>
+
+            <div id="asset-panel" class="space-y-4">
+                <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <i data-lucide="boxes" class="w-4 h-4 text-teal-600"></i>
+                                Daftar Aset Barang
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-1">Solasi, lakban, jerigen, bubble wrap, dll.</p>
+                        </div>
+                        <button onclick="openAssetModal()" class="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-md shadow-teal-500/20 flex items-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="search" id="asset-search" oninput="setAssetSearch(this.value)" placeholder="Cari nama aset..." class="w-full rounded-xl border border-sky-200 bg-sky-50/40 pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    </div>
+                    <div id="asset-category-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+                <div id="asset-list-container" class="space-y-3"></div>
+            </div>
+
+            <div id="shopping-panel" class="hidden space-y-4">
+                <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-orange-500 text-white rounded-3xl p-4 card-elevated space-y-3 border border-white/30">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-amber-50">Uang yang harus disediakan</div>
+                            <div id="shopping-budget-total" class="text-3xl font-extrabold mt-0.5 leading-tight">Rp0</div>
+                            <div id="shopping-budget-detail" class="text-xs text-amber-50 mt-1">Otomatis Rp0 • Manual Rp0</div>
+                        </div>
+                        <span class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center border border-white/25 shrink-0">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-black/10 rounded-xl px-3 py-2 text-xs">
+                        <span id="shopping-summary-count">0 barang perlu dibeli</span>
+                        <button onclick="openShoppingModal()" class="shrink-0 bg-white text-orange-700 font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm active:scale-95 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Manual
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 text-brand"></i>
+                            Sisa Stok Sabun
+                        </h3>
+                        <span id="soap-sync-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Aman</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div id="soap-sync-card-100" class="bg-sky-50 border border-sky-100 rounded-2xl p-3 transition">
+                            <div class="text-xs font-semibold text-sky-800">Botol 100ml</div>
+                            <div class="mt-0.5 flex items-baseline gap-1">
+                                <span id="soap-sync-100" class="text-2xl font-extrabold text-sky-950 leading-none">0</span>
+                                <span class="text-xs font-semibold text-sky-600">pcs</span>
+                            </div>
+                            <div id="soap-sync-100-note" class="text-[11px] font-medium text-sky-600 mt-1">Sinkron dari pesanan</div>
+                        </div>
+                        <div id="soap-sync-card-1000" class="bg-blue-50 border border-blue-100 rounded-2xl p-3 transition">
+                            <div class="text-xs font-semibold text-blue-800">Botol 1 Liter</div>
+                            <div class="mt-0.5 flex items-baseline gap-1">
+                                <span id="soap-sync-1000" class="text-2xl font-extrabold text-blue-950 leading-none">0</span>
+                                <span class="text-xs font-semibold text-blue-600">pcs</span>
+                            </div>
+                            <div id="soap-sync-1000-note" class="text-[11px] font-medium text-blue-600 mt-1">Sinkron dari pesanan</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Stok sabun berkurang otomatis setiap pesanan masuk. Saat menipis, siapkan produksi atau isi ulang.</p>
+                    <button onclick="switchTab('stock')" id="soap-sync-action" class="hidden w-full text-xs font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 rounded-xl py-2.5 items-center justify-center gap-1.5">
+                        <i data-lucide="package-plus" class="w-4 h-4"></i> Isi Stok Sabun di Stok &amp; Info
+                    </button>
+                </div>
+
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setShoppingFilter('Semua')" id="shop-filter-Semua" class="shop-filter-btn text-sm font-bold px-3 py-1.5 rounded-full bg-brand text-white shrink-0">Semua</button>
+                    <button onclick="setShoppingFilter('Otomatis')" id="shop-filter-Otomatis" class="shop-filter-btn text-sm font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-sky-200 shrink-0">Dari Aset</button>
+                    <button onclick="setShoppingFilter('Manual')" id="shop-filter-Manual" class="shop-filter-btn text-sm font-semibold px-3 py-1.5 rounded-full bg-white text-slate-600 border border-sky-200 shrink-0">Manual</button>
+                </div>
+
+                <div id="shopping-list-container" class="space-y-3"></div>
+
+                <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="receipt-text" class="w-4 h-4 text-orange-500"></i>
+                            Riwayat Belanja
+                        </h3>
+                        <span id="shopping-history-total" class="text-xs font-bold text-orange-600">Rp0</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Belanja yang sudah ditandai dibeli. Total di bawah adalah total sepanjang riwayat tersimpan.</p>
+                    <div id="shopping-history-container" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sky-100 z-40 safe-bottom shadow-[0_-6px_18px_rgba(2,132,199,0.08)]">
-        <div class="max-w-md mx-auto grid grid-cols-3">
+        <div class="max-w-md mx-auto grid grid-cols-4">
             <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-brand">
                 <img src="icon-beranda.png" alt="" aria-hidden="true" class="nav-home-icon w-7 h-7 rounded-lg object-cover ring-2 ring-sky-200 shadow-sm transition">
                 <span class="text-sm font-bold">Beranda</span>
             </button>
             <button onclick="switchTab('order')" id="nav-order" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-                <span class="text-sm font-semibold">Input Pesanan</span>
+                <span class="text-sm font-semibold whitespace-nowrap">Pesanan</span>
             </button>
             <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <i data-lucide="package-search" class="w-5 h-5"></i>
-                <span class="text-sm font-semibold">Stok &amp; Info</span>
+                <span class="text-sm font-semibold whitespace-nowrap">Stok &amp; Info</span>
+            </button>
+            <button onclick="openAssetSection('assets')" id="nav-assets" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
+                <span id="nav-asset-badge" class="hidden absolute top-1.5 right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold items-center justify-center leading-none">0</span>
+                <i data-lucide="archive" class="w-5 h-5"></i>
+                <span class="text-sm font-semibold whitespace-nowrap">Aset</span>
             </button>
         </div>
     </nav>
@@ -477,6 +639,145 @@
         </div>
     </div>
 
+    <div id="asset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+        <form onsubmit="handleAssetSubmit(event)" class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 id="asset-modal-title" class="font-extrabold text-base text-slate-800">Tambah Aset Barang</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Stok menipis otomatis masuk daftar belanja.</p>
+                </div>
+                <button type="button" onclick="closeAssetModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input type="hidden" id="asset-edit-id" value="">
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Nama Barang</label>
+                <input type="text" id="asset-name" required maxlength="50" placeholder="Contoh: Solasi, Lakban, Jerigen 1 Liter" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Kategori</label>
+                    <select id="asset-category" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                        <option value="Packing">Packing</option>
+                        <option value="Wadah">Wadah</option>
+                        <option value="ATK">ATK</option>
+                        <option value="Kebersihan">Kebersihan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Satuan</label>
+                    <input type="text" id="asset-unit" value="pcs" maxlength="12" placeholder="pcs / roll / buah" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Saat Ini</label>
+                    <input type="number" id="asset-qty" min="0" value="0" required class="w-full min-w-0 rounded-xl border border-sky-200 bg-sky-50/40 px-2 py-2.5 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Batas Minimum</label>
+                    <input type="number" id="asset-min" min="0" value="2" required class="w-full min-w-0 rounded-xl border border-sky-200 bg-sky-50/40 px-2 py-2.5 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Stok</label>
+                    <input type="number" id="asset-target" min="1" value="5" required class="w-full min-w-0 rounded-xl border border-sky-200 bg-sky-50/40 px-2 py-2.5 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-400 -mt-1.5">Jika stok ≤ batas minimum, barang masuk daftar belanja sebanyak kekurangan hingga target stok.</p>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Rp)</label>
+                <input type="number" id="asset-price" min="0" step="100" value="0" placeholder="0" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                <p class="text-[11px] text-slate-400 mt-1">Dipakai untuk menghitung uang yang perlu disediakan.</p>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+                <input type="text" id="asset-note" maxlength="80" placeholder="Contoh: warna hitam, ukuran 48mm" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeAssetModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
+                <button type="submit" class="flex-1 bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-teal-500/20">Simpan Aset</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="shopping-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+        <form onsubmit="handleShoppingSubmit(event)" class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 id="shopping-modal-title" class="font-extrabold text-base text-slate-800">Tambah Belanjaan</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Barang di luar daftar aset otomatis.</p>
+                </div>
+                <button type="button" onclick="closeShoppingModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input type="hidden" id="shopping-edit-id" value="">
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Nama Barang</label>
+                <input type="text" id="shopping-name" required maxlength="50" placeholder="Contoh: Bubble Wrap" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Jumlah</label>
+                    <input type="number" id="shopping-qty" min="1" value="1" required class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Satuan</label>
+                    <input type="text" id="shopping-unit" value="pcs" maxlength="12" placeholder="pcs / roll / pack" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Perkiraan Harga per Satuan (Rp)</label>
+                <input type="number" id="shopping-price" min="0" step="100" value="0" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+                <input type="text" id="shopping-note" maxlength="80" placeholder="Contoh: beli di toko sebelah" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeShoppingModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
+                <button type="submit" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-amber-500/20">Simpan Belanjaan</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="buy-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+        <form onsubmit="handleBuySubmit(event)" class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="font-extrabold text-base text-slate-800">Catat Pembelian</h3>
+                    <p id="buy-item-name" class="text-sm font-bold text-orange-600 mt-0.5 truncate">-</p>
+                </div>
+                <button type="button" onclick="closeBuyModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input type="hidden" id="buy-source" value="">
+            <input type="hidden" id="buy-id" value="">
+            <div id="buy-stock-note" class="bg-teal-50 border border-teal-200/70 text-teal-800 text-xs font-medium rounded-xl px-3 py-2.5"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Jumlah Dibeli</label>
+                    <input type="number" id="buy-qty" min="1" value="1" required oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Harga per Satuan</label>
+                    <input type="number" id="buy-price" min="0" step="100" value="0" required oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+                </div>
+            </div>
+            <div class="bg-orange-50 border border-orange-200/70 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-orange-700">Total Dibayar</span>
+                <span id="buy-total" class="text-xl font-extrabold text-orange-800">Rp0</span>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeBuyModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
+                <button type="submit" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-orange-500/20">Sudah Dibeli</button>
+            </div>
+        </form>
+    </div>
+
     <script>
         const STORAGE_KEY = 'orderSabunPro_v2';
         const PRICES = { '100ml': 8000, '1L': 80000 };
@@ -484,9 +785,52 @@
             stock: { '100ml': 50, '1L': 20 },
             orders: [],
             notes: [],
-            announcements: []
+            announcements: [],
+            assets: [],
+            shopping: [],
+            shoppingHistory: []
         };
         let currentOrderFilter = 'Semua';
+        let currentAssetView = 'assets';
+        let assetSearchQuery = '';
+        let assetCategoryFilter = 'Semua';
+        let currentShoppingFilter = 'Semua';
+        const ASSET_CATEGORIES = ['Packing', 'Wadah', 'ATK', 'Kebersihan', 'Lainnya'];
+
+        function toNumber(value, fallback) {
+            const n = parseFloat(value);
+            return Number.isFinite(n) ? n : (fallback || 0);
+        }
+
+        function normalizeAsset(a) {
+            const qty = Math.max(0, Math.round(toNumber(a && a.qty, 0)));
+            const minStock = Math.max(0, Math.round(toNumber(a && a.minStock, 2)));
+            let targetStock = Math.max(1, Math.round(toNumber(a && a.targetStock, Math.max(5, minStock + 3))));
+            if (targetStock <= minStock) targetStock = minStock + 1;
+            return {
+                id: String((a && a.id) || ('ast_' + Date.now() + Math.floor(Math.random() * 1000))),
+                name: String((a && a.name) || 'Aset').trim() || 'Aset',
+                category: ASSET_CATEGORIES.includes(a && a.category) ? a.category : 'Lainnya',
+                qty,
+                unit: String((a && a.unit) || 'pcs').trim() || 'pcs',
+                minStock,
+                targetStock,
+                price: Math.max(0, toNumber(a && a.price, 0)),
+                note: String((a && a.note) || ''),
+                updatedAt: (a && a.updatedAt) || Date.now()
+            };
+        }
+
+        function normalizeShoppingItem(s) {
+            return {
+                id: String((s && s.id) || ('shop_' + Date.now() + Math.floor(Math.random() * 1000))),
+                name: String((s && s.name) || 'Barang').trim() || 'Barang',
+                qty: Math.max(1, Math.round(toNumber(s && s.qty, 1))),
+                unit: String((s && s.unit) || 'pcs').trim() || 'pcs',
+                price: Math.max(0, toNumber(s && s.price, 0)),
+                note: String((s && s.note) || '')
+            };
+        }
         let prayerTimesCache = null;
         let countdownInterval = null;
 
@@ -499,7 +843,10 @@
                         stock: parsed.stock || { '100ml': 50, '1L': 20 },
                         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                         notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-                        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : []
+                        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+                        assets: Array.isArray(parsed.assets) ? parsed.assets.map(normalizeAsset) : [],
+                        shopping: Array.isArray(parsed.shopping) ? parsed.shopping.map(normalizeShoppingItem) : [],
+                        shoppingHistory: Array.isArray(parsed.shoppingHistory) ? parsed.shoppingHistory : []
                     };
                 }
             } catch (e) {
@@ -648,20 +995,32 @@
         }
 
         function switchTab(tab) {
-            ['home', 'order', 'stock'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            if (tab === 'assets') {
+                renderAssetModule();
+            }
+            ['home', 'order', 'stock', 'assets'].forEach(t => {
+                const tabEl = document.getElementById(`tab-${t}`);
+                if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
+                if (!btn) return;
+                const label = btn.querySelector('span:last-child');
                 if (t === tab) {
                     btn.classList.remove('text-slate-400');
                     btn.classList.add('text-brand');
-                    btn.querySelector('span').classList.add('font-bold');
+                    if (label) {
+                        label.classList.add('font-bold');
+                        label.classList.remove('font-semibold');
+                    }
                 } else {
                     btn.classList.remove('text-brand');
                     btn.classList.add('text-slate-400');
-                    btn.querySelector('span').classList.remove('font-bold');
+                    if (label) {
+                        label.classList.remove('font-bold');
+                        label.classList.add('font-semibold');
+                    }
                 }
             });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
             if (window.lucide) lucide.createIcons();
         }
 
@@ -896,7 +1255,10 @@
                             stock: parsed.stock,
                             orders: parsed.orders,
                             notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-                            announcements: Array.isArray(parsed.announcements) ? parsed.announcements : []
+                            announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+                            assets: Array.isArray(parsed.assets) ? parsed.assets.map(normalizeAsset) : [],
+                            shopping: Array.isArray(parsed.shopping) ? parsed.shopping.map(normalizeShoppingItem) : [],
+                            shoppingHistory: Array.isArray(parsed.shoppingHistory) ? parsed.shoppingHistory : []
                         };
                         saveData();
                         renderAll();
@@ -1222,6 +1584,616 @@
             }
         }
 
+        function getAssetById(id) {
+            return appData.assets.find(a => a.id === id);
+        }
+
+        function isAssetLow(a) {
+            return toNumber(a.qty, 0) <= toNumber(a.minStock, 0);
+        }
+
+        function getAutoBuyQty(a) {
+            return Math.max(1, Math.ceil(toNumber(a.targetStock, 0) - toNumber(a.qty, 0)));
+        }
+
+        function getShoppingItems() {
+            const auto = appData.assets.filter(isAssetLow).map(a => ({
+                key: 'asset:' + a.id,
+                source: 'asset',
+                refId: a.id,
+                name: a.name,
+                category: a.category,
+                qty: getAutoBuyQty(a),
+                unit: a.unit,
+                price: toNumber(a.price, 0),
+                note: a.note || '',
+                stock: toNumber(a.qty, 0),
+                minStock: toNumber(a.minStock, 0),
+                targetStock: toNumber(a.targetStock, 0),
+                total: getAutoBuyQty(a) * toNumber(a.price, 0)
+            })).sort((x, y) => (x.stock - x.minStock) - (y.stock - y.minStock));
+
+            const manual = appData.shopping.map(s => ({
+                key: 'manual:' + s.id,
+                source: 'manual',
+                refId: s.id,
+                name: s.name,
+                qty: toNumber(s.qty, 1),
+                unit: s.unit,
+                price: toNumber(s.price, 0),
+                note: s.note || '',
+                total: toNumber(s.qty, 1) * toNumber(s.price, 0)
+            }));
+            return auto.concat(manual);
+        }
+
+        function getShoppingTotals() {
+            const items = getShoppingItems();
+            const auto = items.filter(i => i.source === 'asset').reduce((s, i) => s + i.total, 0);
+            const manual = items.filter(i => i.source === 'manual').reduce((s, i) => s + i.total, 0);
+            return { items, auto, manual, total: auto + manual };
+        }
+
+        function showModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            const stillOpen = Array.from(document.querySelectorAll('[id$="-modal"]')).some(m => !m.classList.contains('hidden'));
+            if (!stillOpen) document.body.style.overflow = '';
+        }
+
+        function setAssetView(view) {
+            currentAssetView = view === 'shopping' ? 'shopping' : 'assets';
+            renderAssetModule();
+        }
+
+        function openAssetSection(view) {
+            currentAssetView = view === 'shopping' ? 'shopping' : 'assets';
+            switchTab('assets');
+        }
+
+        function setAssetSearch(value) {
+            assetSearchQuery = String(value || '').toLowerCase().trim();
+            renderAssetModule();
+        }
+
+        function setAssetCategoryFilter(cat) {
+            assetCategoryFilter = cat;
+            renderAssetModule();
+        }
+
+        function setShoppingFilter(filter) {
+            currentShoppingFilter = filter;
+            renderAssetModule();
+        }
+
+        const ASSET_TEMPLATES = {
+            solasi: { name: 'Solasi', category: 'Packing', unit: 'roll', qty: 0, minStock: 2, targetStock: 5, price: 10000, note: '' },
+            lakban: { name: 'Lakban', category: 'Packing', unit: 'roll', qty: 0, minStock: 2, targetStock: 5, price: 12000, note: '' },
+            jerigen: { name: 'Jerigen 1 Liter', category: 'Wadah', unit: 'buah', qty: 0, minStock: 5, targetStock: 20, price: 8000, note: '' },
+            bubblewrap: { name: 'Bubble Wrap', category: 'Packing', unit: 'roll', qty: 0, minStock: 1, targetStock: 3, price: 25000, note: '' },
+            botol: { name: 'Botol 100ml', category: 'Wadah', unit: 'pcs', qty: 0, minStock: 20, targetStock: 100, price: 2500, note: '' }
+        };
+
+        function openAssetModal(id, templateKey) {
+            const a = id ? getAssetById(id) : null;
+            const tpl = !a && templateKey ? ASSET_TEMPLATES[templateKey] : null;
+            const src = a || tpl;
+            document.getElementById('asset-modal-title').textContent = a ? 'Edit Aset Barang' : 'Tambah Aset Barang';
+            document.getElementById('asset-edit-id').value = a ? a.id : '';
+            document.getElementById('asset-name').value = src ? src.name : '';
+            document.getElementById('asset-category').value = src ? src.category : 'Packing';
+            document.getElementById('asset-unit').value = src ? src.unit : 'pcs';
+            document.getElementById('asset-qty').value = src ? src.qty : 0;
+            document.getElementById('asset-min').value = src ? src.minStock : 2;
+            document.getElementById('asset-target').value = src ? src.targetStock : 5;
+            document.getElementById('asset-price').value = src ? src.price : 0;
+            document.getElementById('asset-note').value = src ? src.note : '';
+            showModal('asset-modal');
+            setTimeout(() => {
+                const focusEl = tpl ? document.getElementById('asset-price') : document.getElementById('asset-name');
+                if (focusEl) focusEl.focus();
+            }, 60);
+        }
+
+        function closeAssetModal() {
+            hideModal('asset-modal');
+        }
+
+        function handleAssetSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('asset-edit-id').value;
+            const old = id ? getAssetById(id) : null;
+            const name = document.getElementById('asset-name').value.trim();
+            if (!name) {
+                showToast('Nama barang wajib diisi.');
+                return;
+            }
+            const minStock = Math.max(0, Math.round(toNumber(document.getElementById('asset-min').value, 0)));
+            let targetStock = Math.max(1, Math.round(toNumber(document.getElementById('asset-target').value, 1)));
+            if (targetStock <= minStock) targetStock = minStock + 1;
+            const asset = normalizeAsset({
+                id: old ? old.id : undefined,
+                name,
+                category: document.getElementById('asset-category').value,
+                unit: document.getElementById('asset-unit').value.trim() || 'pcs',
+                qty: Math.max(0, Math.round(toNumber(document.getElementById('asset-qty').value, 0))),
+                minStock,
+                targetStock,
+                price: Math.max(0, toNumber(document.getElementById('asset-price').value, 0)),
+                note: document.getElementById('asset-note').value.trim(),
+                updatedAt: Date.now()
+            });
+            if (old) {
+                const idx = appData.assets.findIndex(a => a.id === old.id);
+                appData.assets[idx] = asset;
+            } else {
+                appData.assets.unshift(asset);
+            }
+            saveData();
+            closeAssetModal();
+            renderAll();
+            if (isAssetLow(asset)) {
+                showToast(`${asset.name} disimpan. Stok menipis, otomatis masuk daftar belanja (${getAutoBuyQty(asset)} ${asset.unit}).`);
+            } else {
+                showToast(`${asset.name} disimpan. Stok aman.`);
+            }
+        }
+
+        function quickAdjustAsset(id, delta) {
+            const a = getAssetById(id);
+            if (!a) return;
+            const beforeLow = isAssetLow(a);
+            const beforeQty = a.qty;
+            a.qty = Math.max(0, a.qty + delta);
+            a.updatedAt = Date.now();
+            if (a.qty === beforeQty) {
+                showToast(`Stok ${a.name} sudah 0.`);
+                return;
+            }
+            const afterLow = isAssetLow(a);
+            saveData();
+            renderAll();
+            if (!beforeLow && afterLow) {
+                showToast(`${a.name} menipis — otomatis masuk daftar belanja.`);
+            } else if (beforeLow && !afterLow) {
+                showToast(`${a.name} aman — otomatis keluar dari daftar belanja.`);
+            } else {
+                showToast(`Stok ${a.name}: ${a.qty} ${a.unit}`);
+            }
+        }
+
+        async function deleteAsset(id) {
+            const a = getAssetById(id);
+            if (!a) return;
+            if (!(await askConfirm(`Hapus aset "${a.name}"? Jika sedang ada di daftar belanja, item otomatisnya ikut terhapus.`, 'Hapus Aset'))) return;
+            appData.assets = appData.assets.filter(x => x.id !== id);
+            saveData();
+            renderAll();
+            showToast(`Aset ${a.name} dihapus.`);
+        }
+
+        function openShoppingModal(id) {
+            const s = id ? appData.shopping.find(x => x.id === id) : null;
+            document.getElementById('shopping-modal-title').textContent = s ? 'Edit Belanjaan' : 'Tambah Belanjaan';
+            document.getElementById('shopping-edit-id').value = s ? s.id : '';
+            document.getElementById('shopping-name').value = s ? s.name : '';
+            document.getElementById('shopping-qty').value = s ? s.qty : 1;
+            document.getElementById('shopping-unit').value = s ? s.unit : 'pcs';
+            document.getElementById('shopping-price').value = s ? s.price : 0;
+            document.getElementById('shopping-note').value = s ? s.note : '';
+            showModal('shopping-modal');
+            setTimeout(() => { const f = document.getElementById('shopping-name'); if (f) f.focus(); }, 60);
+        }
+
+        function closeShoppingModal() {
+            hideModal('shopping-modal');
+        }
+
+        function handleShoppingSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('shopping-edit-id').value;
+            const name = document.getElementById('shopping-name').value.trim();
+            if (!name) {
+                showToast('Nama barang wajib diisi.');
+                return;
+            }
+            const item = normalizeShoppingItem({
+                id: id || undefined,
+                name,
+                qty: Math.max(1, Math.round(toNumber(document.getElementById('shopping-qty').value, 1))),
+                unit: document.getElementById('shopping-unit').value.trim() || 'pcs',
+                price: Math.max(0, toNumber(document.getElementById('shopping-price').value, 0)),
+                note: document.getElementById('shopping-note').value.trim()
+            });
+            if (id) {
+                const idx = appData.shopping.findIndex(x => x.id === id);
+                if (idx !== -1) appData.shopping[idx] = item;
+            } else {
+                appData.shopping.unshift(item);
+            }
+            saveData();
+            closeShoppingModal();
+            renderAll();
+            showToast(`${item.name} masuk daftar belanja.`);
+        }
+
+        async function deleteShoppingItem(id) {
+            const item = appData.shopping.find(x => x.id === id);
+            if (!item) return;
+            if (!(await askConfirm(`Hapus "${item.name}" dari daftar belanja manual?`, 'Hapus Belanjaan'))) return;
+            appData.shopping = appData.shopping.filter(x => x.id !== id);
+            saveData();
+            renderAll();
+            showToast(`${item.name} dihapus dari daftar belanja.`);
+        }
+
+        function openBuyModal(source, refId) {
+            let item = null;
+            if (source === 'asset') {
+                const a = getAssetById(refId);
+                if (!a) return;
+                item = { name: a.name, qty: getAutoBuyQty(a), unit: a.unit, price: a.price };
+                document.getElementById('buy-stock-note').textContent = `Stok ${a.name} akan bertambah ${item.qty} ${a.unit} setelah pembelian dicatat. Harga perkiraan ikut diperbarui.`;
+            } else {
+                const s = appData.shopping.find(x => x.id === refId);
+                if (!s) return;
+                item = { name: s.name, qty: s.qty, unit: s.unit, price: s.price };
+                document.getElementById('buy-stock-note').textContent = 'Barang manual akan dihapus dari daftar belanja dan dicatat di riwayat pembelian.';
+            }
+            document.getElementById('buy-source').value = source;
+            document.getElementById('buy-id').value = refId;
+            document.getElementById('buy-item-name').textContent = item.name;
+            document.getElementById('buy-qty').value = item.qty;
+            document.getElementById('buy-price').value = item.price;
+            updateBuyTotal();
+            showModal('buy-modal');
+            setTimeout(() => { const f = document.getElementById('buy-qty'); if (f) { f.focus(); f.select(); } }, 60);
+        }
+
+        function closeBuyModal() {
+            hideModal('buy-modal');
+        }
+
+        function updateBuyTotal() {
+            const qty = Math.max(0, toNumber(document.getElementById('buy-qty').value, 0));
+            const price = Math.max(0, toNumber(document.getElementById('buy-price').value, 0));
+            document.getElementById('buy-total').textContent = formatRupiah(qty * price);
+        }
+
+        function handleBuySubmit(e) {
+            e.preventDefault();
+            const source = document.getElementById('buy-source').value;
+            const refId = document.getElementById('buy-id').value;
+            const qty = Math.max(1, Math.round(toNumber(document.getElementById('buy-qty').value, 1)));
+            const price = Math.max(0, toNumber(document.getElementById('buy-price').value, 0));
+            const now = new Date();
+            let name = '', unit = 'pcs';
+            if (source === 'asset') {
+                const a = getAssetById(refId);
+                if (!a) return;
+                name = a.name;
+                unit = a.unit;
+                a.qty += qty;
+                a.price = price;
+                a.updatedAt = Date.now();
+                const stillLow = isAssetLow(a);
+                appData.shoppingHistory.unshift({
+                    id: 'buy_' + Date.now(),
+                    name,
+                    qty,
+                    unit,
+                    unitPrice: price,
+                    total: qty * price,
+                    source: 'asset',
+                    date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    dateISO: dateKey(now)
+                });
+                if (appData.shoppingHistory.length > 60) appData.shoppingHistory.length = 60;
+                saveData();
+                closeBuyModal();
+                renderAll();
+                showToast(stillLow ? `${name} bertambah ${qty} ${unit}, tapi stok masih di bawah batas minimum.` : `Pembelian dicatat. Stok ${name} bertambah ${qty} ${unit}.`);
+            } else {
+                const idx = appData.shopping.findIndex(x => x.id === refId);
+                if (idx === -1) return;
+                const s = appData.shopping[idx];
+                name = s.name;
+                unit = s.unit;
+                appData.shopping.splice(idx, 1);
+                appData.shoppingHistory.unshift({
+                    id: 'buy_' + Date.now(),
+                    name,
+                    qty,
+                    unit,
+                    unitPrice: price,
+                    total: qty * price,
+                    source: 'manual',
+                    date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    dateISO: dateKey(now)
+                });
+                if (appData.shoppingHistory.length > 60) appData.shoppingHistory.length = 60;
+                saveData();
+                closeBuyModal();
+                renderAll();
+                showToast(`Pembelian ${name} dicatat dan dihapus dari daftar belanja.`);
+            }
+        }
+
+        async function clearShoppingHistory() {
+            if (appData.shoppingHistory.length === 0) return;
+            if (!(await askConfirm('Hapus semua riwayat belanja? Daftar belanja dan stok aset tidak berubah.', 'Hapus Riwayat Belanja'))) return;
+            appData.shoppingHistory = [];
+            saveData();
+            renderAll();
+            showToast('Riwayat belanja dihapus.');
+        }
+
+        function renderAssetModule() {
+            const assets = appData.assets;
+            const lowAssets = assets.filter(isAssetLow);
+            const totals = getShoppingTotals();
+            const items = totals.items;
+            const activeCount = items.length;
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('home-asset-low', lowAssets.length);
+            setText('home-asset-total', `${assets.length} jenis aset`);
+            setText('home-budget-total', formatRupiah(totals.total));
+            setText('home-budget-count', `${activeCount} barang belanja`);
+            setText('asset-low-count', lowAssets.length);
+            setText('asset-budget-total', formatRupiah(totals.total));
+
+            const navBadge = document.getElementById('nav-asset-badge');
+            if (navBadge) {
+                navBadge.textContent = activeCount > 99 ? '99+' : String(activeCount);
+                navBadge.classList.toggle('hidden', activeCount === 0);
+                navBadge.classList.toggle('flex', activeCount > 0);
+            }
+
+            const tabAssets = document.getElementById('asset-tab-assets');
+            const tabShopping = document.getElementById('asset-tab-shopping');
+            if (tabAssets && tabShopping) {
+                tabAssets.className = `rounded-xl py-2.5 text-sm font-bold flex items-center justify-center gap-1.5 transition ${currentAssetView === 'assets' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500'}`;
+                tabShopping.className = `rounded-xl py-2.5 text-sm font-bold flex items-center justify-center gap-1.5 transition ${currentAssetView === 'shopping' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500'}`;
+            }
+            const shopCountBadge = document.getElementById('shopping-tab-count');
+            if (shopCountBadge) {
+                shopCountBadge.textContent = activeCount > 99 ? '99+' : String(activeCount);
+                shopCountBadge.classList.toggle('hidden', activeCount === 0);
+                shopCountBadge.classList.toggle('inline-flex', activeCount > 0);
+                shopCountBadge.className = `min-w-[20px] h-5 px-1 rounded-full text-[11px] font-extrabold items-center justify-center ${currentAssetView === 'shopping' ? 'bg-white text-amber-600' : 'bg-amber-400 text-amber-950'} ${activeCount === 0 ? 'hidden' : 'inline-flex'}`;
+            }
+            const assetPanel = document.getElementById('asset-panel');
+            const shoppingPanel = document.getElementById('shopping-panel');
+            if (assetPanel) assetPanel.classList.toggle('hidden', currentAssetView !== 'assets');
+            if (shoppingPanel) shoppingPanel.classList.toggle('hidden', currentAssetView !== 'shopping');
+
+            // ===== SINKRON STOK SABUN =====
+            const soap100 = toNumber(appData.stock['100ml'], 0);
+            const soap1000 = toNumber(appData.stock['1L'], 0);
+            const soapLow100 = soap100 < 10;
+            const soapLow1000 = soap1000 < 10;
+            setText('soap-sync-100', soap100);
+            setText('soap-sync-1000', soap1000);
+            setText('soap-sync-100-note', soap100 < 0 ? `Minus ${Math.abs(soap100)} pcs • perlu isi ulang` : (soapLow100 ? 'Menipis • siapkan produksi' : 'Aman • sinkron pesanan'));
+            setText('soap-sync-1000-note', soap1000 < 0 ? `Minus ${Math.abs(soap1000)} pcs • perlu isi ulang` : (soapLow1000 ? 'Menipis • siapkan produksi' : 'Aman • sinkron pesanan'));
+            const soapBadge = document.getElementById('soap-sync-badge');
+            if (soapBadge) {
+                const anyLow = soapLow100 || soapLow1000;
+                soapBadge.textContent = anyLow ? 'Perlu Produksi' : 'Aman';
+                soapBadge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${anyLow ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`;
+            }
+            const soapCard100 = document.getElementById('soap-sync-card-100');
+            if (soapCard100) {
+                soapCard100.classList.toggle('bg-red-50', soapLow100);
+                soapCard100.classList.toggle('border-red-200', soapLow100);
+                soapCard100.classList.toggle('bg-sky-50', !soapLow100);
+                soapCard100.classList.toggle('border-sky-100', !soapLow100);
+            }
+            const soapCard1000 = document.getElementById('soap-sync-card-1000');
+            if (soapCard1000) {
+                soapCard1000.classList.toggle('bg-red-50', soapLow1000);
+                soapCard1000.classList.toggle('border-red-200', soapLow1000);
+                soapCard1000.classList.toggle('bg-blue-50', !soapLow1000);
+                soapCard1000.classList.toggle('border-blue-100', !soapLow1000);
+            }
+            const soapAction = document.getElementById('soap-sync-action');
+            if (soapAction) {
+                const anyLow = soapLow100 || soapLow1000;
+                soapAction.classList.toggle('hidden', !anyLow);
+                soapAction.classList.toggle('flex', anyLow);
+            }
+
+            // ===== DAFTAR ASET =====
+            const catWrap = document.getElementById('asset-category-chips');
+            if (catWrap) {
+                const cats = ['Semua'].concat(ASSET_CATEGORIES);
+                catWrap.innerHTML = cats.map(cat => {
+                    const count = cat === 'Semua' ? assets.length : assets.filter(a => a.category === cat).length;
+                    const on = assetCategoryFilter === cat;
+                    return `<button onclick="setAssetCategoryFilter('${cat}')" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition ${on ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-500 border-sky-200'}">${cat} (${count})</button>`;
+                }).join('');
+            }
+
+            const assetContainer = document.getElementById('asset-list-container');
+            if (assetContainer) {
+                if (assets.length === 0) {
+                    assetContainer.innerHTML = `
+                        <div class="bg-white/95 rounded-3xl p-5 card-elevated text-center space-y-3 border border-dashed border-teal-300">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center"><i data-lucide="package-plus" class="w-6 h-6"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800">Belum ada aset barang</h4>
+                                <p class="text-xs text-slate-500 mt-1">Mulai dari contoh cepat di bawah, lalu sesuaikan stok dan harganya.</p>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${Object.keys(ASSET_TEMPLATES).map(key => `<button onclick="openAssetModal(null, '${key}')" class="text-xs font-bold px-3 py-2 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100">+ ${ASSET_TEMPLATES[key].name}</button>`).join('')}
+                            </div>
+                        </div>`;
+                } else {
+                    const filtered = assets.filter(a => {
+                        const okCat = assetCategoryFilter === 'Semua' || a.category === assetCategoryFilter;
+                        const okSearch = !assetSearchQuery || a.name.toLowerCase().includes(assetSearchQuery) || a.note.toLowerCase().includes(assetSearchQuery);
+                        return okCat && okSearch;
+                    });
+                    if (filtered.length === 0) {
+                        assetContainer.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-dashed border-sky-300 text-slate-400 text-xs">Tidak ada aset yang cocok dengan pencarian/filter.</div>`;
+                    } else {
+                        assetContainer.innerHTML = filtered.map(a => {
+                            const low = isAssetLow(a);
+                            const pct = Math.min(100, Math.round((a.qty / Math.max(1, a.targetStock)) * 100));
+                            const badgeText = low ? (a.qty === 0 ? 'Habis' : 'Perlu Beli') : 'Aman';
+                            const badgeCls = low ? (a.qty === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700') : 'bg-emerald-100 text-emerald-700';
+                            const barCls = low ? (a.qty === 0 ? 'bg-red-500' : 'bg-amber-500') : 'bg-emerald-500';
+                            const buyQty = getAutoBuyQty(a);
+                            return `
+                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${low ? 'border-amber-300' : 'border-sky-100'} space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <h4 class="font-extrabold text-sm text-slate-800 break-words">${escapeHtml(a.name)}</h4>
+                                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-100">${escapeHtml(a.category)}</span>
+                                        </div>
+                                        ${a.note ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(a.note)}</p>` : ''}
+                                    </div>
+                                    <span class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full ${badgeCls}">${badgeText}</span>
+                                </div>
+                                <div class="flex items-end justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-baseline gap-1.5">
+                                            <span class="text-3xl font-extrabold ${low ? 'text-amber-700' : 'text-slate-800'} leading-none">${a.qty}</span>
+                                            <span class="text-xs font-semibold text-slate-500">${escapeHtml(a.unit)} tersedia</span>
+                                        </div>
+                                        <div class="text-xs text-slate-500 mt-1.5">Min ${a.minStock} • Target ${a.targetStock} • ${formatRupiah(a.price)}/${escapeHtml(a.unit)}</div>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="text-[11px] text-slate-400">Nilai stok</div>
+                                        <div class="text-sm font-extrabold text-slate-700">${formatRupiah(a.qty * a.price)}</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div></div>
+                                    ${low ? `<button onclick="openBuyModal('asset', '${escapeHtml(a.id)}')" class="mt-2 w-full text-left text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:bg-amber-100 transition"><span>Kurang ${buyQty} ${escapeHtml(a.unit)} → otomatis di daftar belanja</span><span class="font-extrabold whitespace-nowrap">Beli →</span></button>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2 pt-0.5">
+                                    <button onclick="quickAdjustAsset('${escapeHtml(a.id)}', -1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-lg active:scale-95 transition" title="Kurangi stok" aria-label="Kurangi stok ${escapeHtml(a.name)}">−</button>
+                                    <button onclick="quickAdjustAsset('${escapeHtml(a.id)}', 1)" class="w-10 h-10 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-extrabold text-lg border border-teal-200 active:scale-95 transition" title="Tambah stok" aria-label="Tambah stok ${escapeHtml(a.name)}">+</button>
+                                    <span class="text-[11px] text-slate-400 flex-1">Cepat ubah stok</span>
+                                    <button onclick="openAssetModal('${escapeHtml(a.id)}')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit aset">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteAsset('${escapeHtml(a.id)}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition" title="Hapus aset">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('');
+                    }
+                }
+            }
+
+            // ===== DAFTAR BELANJA =====
+            setText('shopping-budget-total', formatRupiah(totals.total));
+            setText('shopping-budget-detail', `Otomatis ${formatRupiah(totals.auto)} • Manual ${formatRupiah(totals.manual)}`);
+            setText('shopping-summary-count', `${activeCount} barang perlu dibeli`);
+
+            ['Semua', 'Otomatis', 'Manual'].forEach(f => {
+                const btn = document.getElementById(`shop-filter-${f}`);
+                if (!btn) return;
+                btn.className = `shop-filter-btn text-sm font-semibold px-3 py-1.5 rounded-full shrink-0 ${currentShoppingFilter === f ? 'bg-brand text-white font-bold' : 'bg-white text-slate-600 border border-sky-200'}`;
+            });
+
+            const shopContainer = document.getElementById('shopping-list-container');
+            if (shopContainer) {
+                if (items.length === 0) {
+                    shopContainer.innerHTML = `
+                        <div class="bg-white/95 rounded-3xl p-5 card-elevated text-center space-y-3 border border-dashed border-amber-300">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="shopping-cart" class="w-6 h-6"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800">Daftar belanja kosong</h4>
+                                <p class="text-xs text-slate-500 mt-1">Semua aset masih aman. Daftar ini terisi otomatis begitu stok aset mencapai batas minimum.</p>
+                            </div>
+                            <button onclick="openShoppingModal()" class="text-xs font-bold px-4 py-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">+ Tambah Belanjaan Manual</button>
+                        </div>`;
+                } else {
+                    const viewItems = currentShoppingFilter === 'Semua' ? items : items.filter(i => i.source === (currentShoppingFilter === 'Otomatis' ? 'asset' : 'manual'));
+                    if (viewItems.length === 0) {
+                        shopContainer.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-dashed border-sky-300 text-slate-400 text-xs">Tidak ada barang pada filter ini.</div>`;
+                    } else {
+                        shopContainer.innerHTML = viewItems.map(i => {
+                            const isAuto = i.source === 'asset';
+                            const sub = isAuto
+                                ? `Stok ${i.stock} ${escapeHtml(i.unit)} • min ${i.minStock} • target ${i.targetStock}`
+                                : (i.note ? escapeHtml(i.note) : 'Belanjaan manual');
+                            return `
+                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isAuto ? 'border-amber-200' : 'border-sky-100'} space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-start gap-2.5 min-w-0">
+                                        <span class="w-9 h-9 rounded-xl ${isAuto ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-sky-50 text-sky-600 border border-sky-100'} flex items-center justify-center shrink-0">
+                                            <i data-lucide="${isAuto ? 'refresh-cw' : 'shopping-basket'}" class="w-4 h-4"></i>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <h4 class="font-extrabold text-sm text-slate-800 break-words">${escapeHtml(i.name)}</h4>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isAuto ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${isAuto ? 'OTOMATIS' : 'MANUAL'}</span>
+                                            </div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${isAuto ? sub : `${sub} • ${i.qty} ${escapeHtml(i.unit)}`}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="text-base font-extrabold text-slate-800">${formatRupiah(i.total)}</div>
+                                        <div class="text-[11px] text-slate-400">${i.qty} ${escapeHtml(i.unit)} × ${formatRupiah(i.price)}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openBuyModal('${i.source}', '${escapeHtml(i.refId)}')" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm shadow-orange-500/20 flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Sudah Dibeli
+                                    </button>
+                                    ${isAuto
+                                        ? `<button onclick="openAssetModal('${escapeHtml(i.refId)}')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit aset"><i data-lucide="pencil" class="w-4 h-4"></i></button>`
+                                        : `<button onclick="openShoppingModal('${escapeHtml(i.refId)}')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Edit belanjaan"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                           <button onclick="deleteShoppingItem('${escapeHtml(i.refId)}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition" title="Hapus belanjaan"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
+                                </div>
+                            </div>`;
+                        }).join('');
+                    }
+                }
+            }
+
+            // ===== RIWAYAT BELANJA =====
+            const history = Array.isArray(appData.shoppingHistory) ? appData.shoppingHistory : [];
+            const historyTotal = history.reduce((s, h) => s + toNumber(h.total, 0), 0);
+            setText('shopping-history-total', formatRupiah(historyTotal));
+            const historyContainer = document.getElementById('shopping-history-container');
+            if (historyContainer) {
+                if (history.length === 0) {
+                    historyContainer.innerHTML = `<div class="text-center text-xs text-slate-400 py-3">Belum ada riwayat belanja.</div>`;
+                } else {
+                    const recent = history.slice(0, 8);
+                    historyContainer.innerHTML = recent.map(h => `
+                        <div class="flex items-start justify-between gap-3 bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-100">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700 break-words">${escapeHtml(h.name)}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(h.date || '')} • ${toNumber(h.qty, 0)} ${escapeHtml(h.unit || 'pcs')} × ${formatRupiah(h.unitPrice)}</div>
+                            </div>
+                            <div class="text-xs font-extrabold text-orange-700 shrink-0">${formatRupiah(h.total)}</div>
+                        </div>`).join('') + (history.length > 8 ? `<div class="text-center text-[11px] text-slate-400">+ ${history.length - 8} pembelian lainnya</div>` : '') + `<button onclick="clearShoppingHistory()" class="w-full text-xs font-semibold text-slate-500 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-xl py-2 transition">Hapus Riwayat Belanja</button>`;
+                }
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderAll() {
             const s100 = appData.stock['100ml'] || 0;
             const s1000 = appData.stock['1L'] || 0;
@@ -1350,6 +2322,7 @@
                 `).join('');
             }
 
+            renderAssetModule();
             if (window.lucide) lucide.createIcons();
         }
 

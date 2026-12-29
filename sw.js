@@ -1,4 +1,4 @@
-const CACHE = 'ordersabun-v4';
+const CACHE = 'ordersabun-v5';
 const SHELL = ['./', './index.html', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-beranda.png', './apple-touch-icon.png', './manifest.json'];
 const CDN_ASSETS = [
   'https://cdn.tailwindcss.com',
