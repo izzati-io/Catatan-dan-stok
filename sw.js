@@ -1,17 +1,29 @@
-const CACHE = 'ordersabun-v6';
-const SHELL = ['./', './index.html', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-beranda.png', './apple-touch-icon.png', './manifest.json'];
-const CDN_ASSETS = [
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@latest',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
+const CACHE = 'ordersabun-v7';
+const CORE = [
+  './',
+  './index.html',
+  './app.css',
+  './lucide.min.js',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './icon-beranda.png',
+  './apple-touch-icon.png',
+  './manifest.json'
 ];
-const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const OCR_FILES = [
+  './ocr/tesseract.min.js',
+  './ocr/worker.min.js',
+  './ocr/tesseract-core-simd-lstm.wasm.js',
+  './ocr/ind.traineddata.gz'
+];
 
-async function cacheExternal(c) {
-  await Promise.all(CDN_ASSETS.map(async (u) => {
+async function cacheFiles(cache, urls) {
+  await Promise.all(urls.map(async (u) => {
     try {
-      const res = await fetch(new Request(u, { mode: 'no-cors' }));
-      if (res) await c.put(new Request(u), res);
+      const res = await fetch(new Request(u, { cache: 'reload' }));
+      if (res && res.ok) await cache.put(u, res);
     } catch (e) {}
   }));
 }
@@ -19,8 +31,8 @@ async function cacheExternal(c) {
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(SHELL).catch(() => {});
-    await cacheExternal(c);
+    await cacheFiles(c, CORE);
+    await cacheFiles(c, OCR_FILES);
     self.skipWaiting();
   })());
 });
@@ -37,6 +49,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
 
   if (isHTML) {
@@ -53,20 +66,16 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  const sameOrigin = url.origin === self.location.origin;
-  const allowedHost = CDN_HOSTS.indexOf(url.hostname) !== -1;
-  if (sameOrigin || allowedHost) {
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE);
-      const hit = await c.match(req, { ignoreSearch: allowedHost });
-      if (hit) return hit;
-      try {
-        const res = await fetch(req);
-        if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
-        return res;
-      } catch (err) {
-        return hit || Response.error();
-      }
-    })());
-  }
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) c.put(req, res.clone());
+      return res;
+    } catch (err) {
+      return hit || Response.error();
+    }
+  })());
 });
