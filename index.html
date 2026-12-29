@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=13">
+    <link rel="stylesheet" href="app.css?v=14">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -81,10 +81,6 @@
 
         <!-- TAB 1: BERANDA -->
         <section id="tab-home" class="space-y-4">
-            <div id="banner-lowstock" class="hidden banner-warn rounded-2xl px-3.5 py-3 text-sm font-semibold flex items-start gap-2">
-                <i data-lucide="alert-triangle" class="w-4 h-4 mt-0.5 shrink-0"></i>
-                <span id="banner-lowstock-text"></span>
-            </div>
             <div class="bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white rounded-3xl p-4 card-hero-blue space-y-2.5 border border-white/30">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
@@ -130,6 +126,10 @@
                     <span>•</span>
                     <span>Terbit: <strong id="pt-terbit" class="text-white">--:--</strong></span>
                 </div>
+            </div>
+            <div id="banner-lowstock" class="hidden banner-warn rounded-2xl px-3.5 py-3 text-sm font-semibold flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+                <span id="banner-lowstock-text"></span>
             </div>
 
             <div class="bg-white/95 rounded-3xl p-4 card-elevated space-y-3">
