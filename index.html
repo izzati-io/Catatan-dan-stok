@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=9">
+    <link rel="stylesheet" href="app.css?v=10">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -62,6 +62,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <button type="button" id="sync-btn" onclick="openSyncModal()" class="relative w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 border border-white/15 flex items-center justify-center transition" title="Sinkron Google Sheets" aria-label="Sinkron Google Sheets">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
+                    <span id="sync-dot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-300 border border-white"></span>
+                </button>
                 <div id="live-clock" class="bg-white/20 px-2.5 py-1 rounded-lg text-sm font-bold tracking-wide border border-white/15">
                     --:--
                 </div>
@@ -672,6 +676,48 @@
         Notifikasi
     </div>
 
+    <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-800">Sinkron Google Sheets</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Data di HP otomatis dicadangkan ke Spreadsheet setiap ada perubahan.</p>
+                </div>
+                <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="sync-setup-box" class="space-y-3">
+                <div>
+                    <label for="sync-url" class="block text-xs font-bold text-slate-600 mb-1">URL Web App Apps Script</label>
+                    <input id="sync-url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label for="sync-token" class="block text-xs font-bold text-slate-600 mb-1">Kode Rahasia</label>
+                    <input id="sync-token" type="text" autocomplete="off" value="firmanfirdaus" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-sky-400">
+                </div>
+                <p id="sync-msg" class="text-xs font-semibold text-slate-500"></p>
+                <button type="button" id="sync-connect-btn" onclick="connectSheets()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-sky-500/20">Tes Koneksi &amp; Hubungkan</button>
+            </div>
+
+            <div id="sync-connected-box" class="hidden space-y-2.5">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-800 space-y-1">
+                    <div class="font-bold flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4"></i> Terhubung ke Google Sheets</div>
+                    <div id="sync-status-text">Belum pernah sinkron.</div>
+                </div>
+                <button type="button" onclick="uploadToSheets()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Unggah Data HP ke Spreadsheet
+                </button>
+                <button type="button" onclick="downloadFromSheets()" class="w-full bg-sky-50 text-sky-700 border border-sky-200 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ambil Data dari Spreadsheet
+                </button>
+                <p class="text-[11px] text-slate-400 text-center leading-relaxed">Unggah = data HP menggantikan isi Spreadsheet. Ambil = data HP diganti isi Spreadsheet terakhir.</p>
+                <button type="button" onclick="disconnectSheets()" class="w-full bg-slate-100 text-slate-600 font-semibold py-2.5 rounded-xl text-xs hover:bg-slate-200">Putuskan Koneksi</button>
+            </div>
+        </div>
+    </div>
+
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-5">
         <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
             <div class="flex items-start gap-3">
@@ -1245,8 +1291,286 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 lastSavedAt = Date.now();
                 localStorage.setItem('lastSavedAt_v1', String(lastSavedAt));
+                if (!sheetSyncSuspended) scheduleSheetsSync();
             } catch (e) {
                 showToast('Gagal menyimpan ke memori HP.');
+            }
+        }
+
+        /* ---------- Sinkron Google Sheets (Apps Script) ---------- */
+        const SYNC_KEY = 'orderSabunSync_v1';
+        const DEFAULT_SYNC_TOKEN = 'firmanfirdaus';
+        let sheetSyncSuspended = false;
+        let sheetSyncTimer = null;
+        let sheetSyncing = false;
+        let sheetSyncQueued = false;
+
+        function getSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_KEY);
+                const c = raw ? JSON.parse(raw) : null;
+                return {
+                    url: (c && c.url) ? String(c.url) : '',
+                    token: (c && c.token) ? String(c.token) : DEFAULT_SYNC_TOKEN,
+                    connected: !!(c && c.connected && c.url),
+                    lastSyncAt: (c && c.lastSyncAt) || 0,
+                    pending: !!(c && c.pending)
+                };
+            } catch (e) {
+                return { url: '', token: DEFAULT_SYNC_TOKEN, connected: false, lastSyncAt: 0, pending: false };
+            }
+        }
+
+        function setSyncConfig(patch) {
+            const next = Object.assign(getSyncConfig(), patch || {});
+            try { localStorage.setItem(SYNC_KEY, JSON.stringify(next)); } catch (e) {}
+            return next;
+        }
+
+        function normalizeSyncUrl(raw) {
+            let u = String(raw || '').trim();
+            if (!u) return '';
+            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+            return u;
+        }
+
+        function formatSyncTime(ts) {
+            try {
+                const d = new Date(ts);
+                return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return '-'; }
+        }
+
+        function updateSyncUI(state) {
+            const cfg = getSyncConfig();
+            const dot = document.getElementById('sync-dot');
+            if (dot) {
+                const color = !cfg.connected ? 'bg-slate-300' :
+                    state === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                    state === 'error' ? 'bg-red-500' : 'bg-emerald-400';
+                dot.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-white ' + color;
+            }
+            const statusEl = document.getElementById('sync-status-text');
+            if (statusEl) {
+                if (!cfg.connected) statusEl.textContent = 'Belum terhubung.';
+                else if (state === 'syncing') statusEl.textContent = 'Sedang sinkron...';
+                else if (state === 'error') statusEl.textContent = 'Gagal sinkron. Data tetap aman di HP; periksa internet/URL lalu coba lagi.';
+                else if (cfg.lastSyncAt) statusEl.textContent = 'Terakhir sinkron: ' + formatSyncTime(cfg.lastSyncAt) + (cfg.pending ? ' • ada perubahan menunggu dikirim' : '');
+                else statusEl.textContent = 'Terhubung. Belum ada data yang dikirim.';
+            }
+        }
+
+        function showSyncBoxes() {
+            const cfg = getSyncConfig();
+            const setupBox = document.getElementById('sync-setup-box');
+            const connBox = document.getElementById('sync-connected-box');
+            if (setupBox) setupBox.classList.toggle('hidden', cfg.connected);
+            if (connBox) connBox.classList.toggle('hidden', !cfg.connected);
+        }
+
+        function openSyncModal() {
+            const cfg = getSyncConfig();
+            const urlInput = document.getElementById('sync-url');
+            const tokenInput = document.getElementById('sync-token');
+            const msg = document.getElementById('sync-msg');
+            if (urlInput) urlInput.value = cfg.url || '';
+            if (tokenInput) tokenInput.value = cfg.token || DEFAULT_SYNC_TOKEN;
+            if (msg) { msg.textContent = ''; msg.className = 'text-xs font-semibold text-slate-500'; }
+            showSyncBoxes();
+            updateSyncUI('idle');
+            const modal = document.getElementById('sync-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function sheetsJsonp(action, extra, timeoutMs) {
+            return new Promise((resolve, reject) => {
+                const cfg = getSyncConfig();
+                if (!cfg.url) { reject(new Error('URL Web App belum diisi.')); return; }
+                const cbName = '__osheet_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+                const script = document.createElement('script');
+                let done = false;
+                const cleanup = (err, data) => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    if (err) reject(err); else resolve(data);
+                };
+                const timer = setTimeout(() => cleanup(new Error('Waktu tunggu habis. Periksa koneksi internet.')), timeoutMs || 20000);
+                window[cbName] = (res) => cleanup(null, res);
+                const params = new URLSearchParams();
+                params.set('action', action);
+                params.set('token', cfg.token || '');
+                params.set('callback', cbName);
+                params.set('t', String(Date.now()));
+                if (extra) Object.keys(extra).forEach(k => params.set(k, String(extra[k])));
+                script.onerror = () => cleanup(new Error('Gagal terhubung. Periksa URL Web App dan koneksi internet.'));
+                script.src = cfg.url + (cfg.url.indexOf('?') >= 0 ? '&' : '?') + params.toString();
+                document.head.appendChild(script);
+            });
+        }
+
+        function sheetsPost(body) {
+            const cfg = getSyncConfig();
+            return fetch(cfg.url, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-store',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body)
+            });
+        }
+
+        async function connectSheets() {
+            const url = normalizeSyncUrl(document.getElementById('sync-url').value);
+            const token = (document.getElementById('sync-token').value || '').trim() || DEFAULT_SYNC_TOKEN;
+            const msg = document.getElementById('sync-msg');
+            const btn = document.getElementById('sync-connect-btn');
+            if (!url) {
+                msg.textContent = 'URL Web App belum diisi.';
+                msg.className = 'text-xs font-semibold text-red-600';
+                return;
+            }
+            if (btn) btn.disabled = true;
+            msg.textContent = 'Menghubungkan...';
+            msg.className = 'text-xs font-semibold text-slate-500';
+            setSyncConfig({ url, token, connected: false });
+            try {
+                const res = await sheetsJsonp('ping', null, 20000);
+                if (!res || !res.ok) throw new Error((res && res.error) || 'Kode rahasia atau URL salah.');
+                setSyncConfig({ url, token, connected: true });
+                msg.textContent = '';
+                showSyncBoxes();
+                updateSyncUI('idle');
+                showToast('Google Sheets terhubung.');
+            } catch (err) {
+                setSyncConfig({ connected: false });
+                msg.textContent = (err && err.message) || 'Gagal terhubung.';
+                msg.className = 'text-xs font-semibold text-red-600';
+                updateSyncUI('error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function pushToSheets(opts) {
+            opts = opts || {};
+            const cfg = getSyncConfig();
+            if (!cfg.connected || !cfg.url) return false;
+            if (navigator.onLine === false) {
+                setSyncConfig({ pending: true });
+                updateSyncUI('idle');
+                if (opts.manual) showToast('Sedang offline. Data akan dikirim otomatis saat online.');
+                return false;
+            }
+            if (sheetSyncing) {
+                sheetSyncQueued = true;
+                if (opts.manual) showToast('Sinkron sedang berjalan, data akan dikirim setelah selesai.');
+                return false;
+            }
+            sheetSyncing = true;
+            updateSyncUI('syncing');
+            try {
+                await sheetsPost({ action: 'save', token: cfg.token, data: appData });
+                await new Promise(r => setTimeout(r, 900));
+                let verified = false;
+                try {
+                    const info = await sheetsJsonp('info', null, 15000);
+                    if (info && info.ok) verified = true;
+                } catch (e) {}
+                if (verified) {
+                    setSyncConfig({ lastSyncAt: Date.now(), pending: false });
+                    updateSyncUI('idle');
+                    if (opts.manual) showToast('Berhasil disimpan ke Google Sheets.');
+                } else {
+                    setSyncConfig({ pending: true });
+                    updateSyncUI('error');
+                    if (opts.manual) showToast('Belum terkonfirmasi. Periksa internet lalu coba lagi.');
+                }
+                return verified;
+            } catch (err) {
+                setSyncConfig({ pending: true });
+                updateSyncUI('error');
+                if (opts.manual) showToast('Gagal mengirim ke Google Sheets.');
+                return false;
+            } finally {
+                sheetSyncing = false;
+                if (sheetSyncQueued) {
+                    sheetSyncQueued = false;
+                    scheduleSheetsSync(600);
+                }
+            }
+        }
+
+        function scheduleSheetsSync(delay) {
+            const cfg = getSyncConfig();
+            if (!cfg.connected || sheetSyncSuspended) return;
+            setSyncConfig({ pending: true });
+            if (sheetSyncTimer) clearTimeout(sheetSyncTimer);
+            sheetSyncTimer = setTimeout(() => {
+                sheetSyncTimer = null;
+                pushToSheets({ manual: false });
+            }, typeof delay === 'number' ? delay : 1800);
+            updateSyncUI('idle');
+        }
+
+        async function uploadToSheets() {
+            const cfg = getSyncConfig();
+            if (!cfg.connected) return;
+            const ok = await askConfirm('Data di Spreadsheet akan diganti dengan data yang ada di HP ini. Lanjutkan?', 'Unggah Data HP');
+            if (!ok) return;
+            await pushToSheets({ manual: true });
+        }
+
+        async function downloadFromSheets() {
+            const cfg = getSyncConfig();
+            if (!cfg.connected) return;
+            const ok = await askConfirm('Data di HP akan diganti dengan data terakhir dari Spreadsheet. Lanjutkan?', 'Ambil Data dari Spreadsheet');
+            if (!ok) return;
+            updateSyncUI('syncing');
+            try {
+                const res = await sheetsJsonp('load', null, 30000);
+                if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mengambil data dari Spreadsheet.');
+                sheetSyncSuspended = true;
+                try {
+                    appData = normalizeAppData(res.data || {});
+                    saveData();
+                } finally {
+                    sheetSyncSuspended = false;
+                }
+                setSyncConfig({ lastSyncAt: Date.now(), pending: false });
+                renderAll();
+                updateSyncUI('idle');
+                showToast('Data berhasil diambil dari Spreadsheet.');
+                closeSyncModal();
+            } catch (err) {
+                updateSyncUI('error');
+                showToast((err && err.message) || 'Gagal mengambil data dari Spreadsheet.');
+            }
+        }
+
+        async function disconnectSheets() {
+            const ok = await askConfirm('Putuskan koneksi Google Sheets? Data di HP dan Spreadsheet tidak dihapus.', 'Putuskan Koneksi');
+            if (!ok) return;
+            try { localStorage.removeItem(SYNC_KEY); } catch (e) {}
+            if (sheetSyncTimer) { clearTimeout(sheetSyncTimer); sheetSyncTimer = null; }
+            updateSyncUI('idle');
+            showSyncBoxes();
+            showToast('Koneksi Google Sheets diputuskan.');
+        }
+
+        function initSheetsSync() {
+            const cfg = getSyncConfig();
+            updateSyncUI('idle');
+            if (cfg.connected && cfg.pending && navigator.onLine !== false) {
+                scheduleSheetsSync(2500);
             }
         }
 
@@ -3729,6 +4053,7 @@
             initPWA();
             loadData();
             renderAll();
+            initSheetsSync();
             syncOrderFormButtons();
             updateClock();
             setInterval(updateClock, 10000);
@@ -3736,7 +4061,12 @@
             fetchPrayerTimes();
             locateAndFetchWeather(false);
             updateOnlineBanner();
-            window.addEventListener('online', () => { updateOnlineBanner(); refreshData(true); });
+            window.addEventListener('online', () => {
+                updateOnlineBanner();
+                refreshData(true);
+                const cfg = getSyncConfig();
+                if (cfg.connected && cfg.pending && !sheetSyncTimer) scheduleSheetsSync(1500);
+            });
             window.addEventListener('offline', updateOnlineBanner);
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') refreshData(false);
