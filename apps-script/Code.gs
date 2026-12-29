@@ -156,13 +156,16 @@ function readTable_(sheet, spec) {
   return out;
 }
 
-function writeSettings_(ss, data) {
+function writeSettings_(ss, data, meta) {
   const sheet = ensureSheet_(ss, STOK_SHEET, ['key', 'value']);
+  const m = meta || {};
   const rows = [
     ['stock', JSON.stringify((data && data.stock) || {})],
     ['shoppingBudget', String(Number(data && data.shoppingBudget) || 0)],
     ['priceHistory', JSON.stringify((data && data.priceHistory) || {})],
-    ['lastSavedAt', new Date().toISOString()]
+    ['rev', String(Number(m.rev) || 0)],
+    ['lastSavedAt', m.savedAt || new Date().toISOString()],
+    ['lastSavedBy', String(m.device || '')]
   ];
   const oldLast = sheet.getLastRow();
   if (oldLast > 1) sheet.getRange(2, 1, oldLast - 1, 2).clearContent();
@@ -202,17 +205,20 @@ function readSettings_(ss) {
   return out;
 }
 
-function readLastSavedAt_(ss) {
+function readInfo_(ss) {
   const sheet = ensureSheet_(ss, STOK_SHEET, ['key', 'value']);
+  const info = { rev: 0, lastSavedAt: '', lastSavedBy: '' };
   const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return '';
+  if (lastRow < 2) return info;
   const values = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
-  for (let i = 0; i < values.length; i++) {
-    if (String(values[i][0] || '').trim() === 'lastSavedAt') {
-      return String(values[i][1] || '');
-    }
-  }
-  return '';
+  values.forEach(function (row) {
+    const key = String(row[0] || '').trim();
+    const val = String(row[1] == null ? '' : row[1]);
+    if (key === 'rev') info.rev = Number(val) || 0;
+    else if (key === 'lastSavedAt') info.lastSavedAt = val;
+    else if (key === 'lastSavedBy') info.lastSavedBy = val;
+  });
+  return info;
 }
 
 /* ---------- Baca / tulis semua data ---------- */
@@ -231,14 +237,14 @@ function loadAll_(ss) {
   return data;
 }
 
-function saveAll_(ss, data) {
+function saveAll_(ss, data, meta) {
   Object.keys(TABLES).forEach(function (key) {
     const spec = TABLES[key];
     const sheet = ensureSheet_(ss, spec.sheet, headersOf_(spec));
     const rows = Array.isArray(data && data[key]) ? data[key] : [];
     writeTable_(sheet, spec, rows);
   });
-  writeSettings_(ss, data || {});
+  writeSettings_(ss, data || {}, meta || {});
 }
 
 /* ---------- Respons ---------- */
@@ -271,9 +277,17 @@ function doGet(e) {
         time: new Date().toISOString()
       };
     } else if (action === 'info') {
-      result = { ok: true, lastSavedAt: readLastSavedAt_(getSpreadsheet_()) };
+      const info = readInfo_(getSpreadsheet_());
+      result = {
+        ok: true,
+        rev: info.rev,
+        lastSavedAt: info.lastSavedAt,
+        lastSavedBy: info.lastSavedBy
+      };
     } else if (action === 'load') {
-      result = { ok: true, data: loadAll_(getSpreadsheet_()) };
+      const ss = getSpreadsheet_();
+      const info = readInfo_(ss);
+      result = { ok: true, data: loadAll_(ss), rev: info.rev };
     } else {
       throw new Error('Aksi tidak dikenal: ' + action);
     }
@@ -297,14 +311,25 @@ function doPost(e) {
     if (action === 'save') {
       const lock = LockService.getScriptLock();
       lock.waitLock(20000);
+      let nextRev = 0;
+      let savedAt = '';
       try {
-        saveAll_(getSpreadsheet_(), body.data || {});
+        const ss = getSpreadsheet_();
+        nextRev = (Number(readInfo_(ss).rev) || 0) + 1;
+        savedAt = new Date().toISOString();
+        saveAll_(ss, body.data || {}, {
+          rev: nextRev,
+          device: String(body.device || ''),
+          savedAt: savedAt
+        });
       } finally {
         lock.releaseLock();
       }
-      result = { ok: true, savedAt: new Date().toISOString() };
+      result = { ok: true, rev: nextRev, savedAt: savedAt };
     } else if (action === 'load') {
-      result = { ok: true, data: loadAll_(getSpreadsheet_()) };
+      const ss = getSpreadsheet_();
+      const info = readInfo_(ss);
+      result = { ok: true, data: loadAll_(ss), rev: info.rev };
     } else {
       throw new Error('Aksi tidak dikenal: ' + action);
     }
