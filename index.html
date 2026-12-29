@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=7">
+    <link rel="stylesheet" href="app.css?v=8">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -932,7 +932,7 @@
         <form onsubmit="handleBuySubmit(event)" class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <h3 class="font-extrabold text-base text-slate-800">Catat Pembelian</h3>
+                    <h3 id="buy-modal-title" class="font-extrabold text-base text-slate-800">Catat Pembelian</h3>
                     <p id="buy-item-name" class="text-sm font-bold text-orange-600 mt-0.5 truncate">-</p>
                 </div>
                 <button type="button" onclick="closeBuyModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 shrink-0">
@@ -941,10 +941,11 @@
             </div>
             <input type="hidden" id="buy-source" value="">
             <input type="hidden" id="buy-id" value="">
+            <input type="hidden" id="buy-mode" value="purchase">
             <div id="buy-stock-note" class="bg-teal-50 border border-teal-200/70 text-teal-800 text-xs font-medium rounded-xl px-3 py-2.5"></div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-sm font-semibold text-slate-600 mb-1">Jumlah Dibeli</label>
+                    <label id="buy-qty-label" class="block text-sm font-semibold text-slate-600 mb-1">Jumlah Dibeli</label>
                     <input type="number" id="buy-qty" min="1" value="1" required oninput="updateBuyTotal()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2.5 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
                 </div>
                 <div>
@@ -953,12 +954,12 @@
                 </div>
             </div>
             <div class="bg-orange-50 border border-orange-200/70 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-orange-700">Total Dibayar</span>
+                <span id="buy-total-label" class="text-sm font-semibold text-orange-700">Total Dibayar</span>
                 <span id="buy-total" class="text-xl font-extrabold text-orange-800">Rp0</span>
             </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeBuyModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
-                <button type="submit" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-orange-500/20">Sudah Dibeli</button>
+                <button type="submit" id="buy-submit-btn" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 px-2 rounded-xl text-sm shadow-md shadow-orange-500/20">Sudah Dibeli</button>
             </div>
         </form>
     </div>
@@ -1996,7 +1997,8 @@
         }
 
         function getShoppingItems() {
-            const auto = appData.assets.filter(isAssetLow).map(a => {
+            const manualNames = new Set(appData.shopping.map(s => normalizeNameKey(s.name)));
+            const auto = appData.assets.filter(a => isAssetLow(a) && !manualNames.has(normalizeNameKey(a.name))).map(a => {
                 const buyQty = getAutoBuyQty(a);
                 const unitPrice = toNumber(a.price, 0) || getLastPrice(a.name);
                 return {
@@ -2313,14 +2315,17 @@
             showToast(`${item.name} dihapus dari daftar belanja.`);
         }
 
-        function openBuyModal(source, refId) {
+        function openBuyModal(source, refId, mode) {
             let item = null;
+            const planMode = source === 'asset' && mode === 'plan';
             const noteEl = document.getElementById('buy-stock-note');
             if (source === 'asset') {
                 const a = getAssetById(refId);
                 if (!a) return;
                 item = { name: a.name, qty: getAutoBuyQty(a), unit: a.unit, price: toNumber(a.price, 0) || getLastPrice(a.name) };
-                if (noteEl) noteEl.textContent = `Stok ${a.name} akan bertambah sesuai jumlah yang dibeli. Kalau stok masih di bawah batas minimum, kekurangannya tetap ada di daftar belanja.`;
+                if (noteEl) noteEl.textContent = planMode
+                    ? `Isi jumlah yang ingin dibeli. Barang masuk ke Daftar Belanja, dan stok ${a.name} baru bertambah setelah ditandai "Sudah Dibeli" di Daftar Belanja.`
+                    : `Stok ${a.name} akan bertambah sesuai jumlah yang dibeli. Kalau stok masih di bawah batas minimum, kekurangannya tetap ada di daftar belanja.`;
             } else {
                 const s = appData.shopping.find(x => x.id === refId);
                 if (!s) return;
@@ -2330,8 +2335,16 @@
                     ? `Stok ${asset.name} di menu Aset akan bertambah sesuai jumlah yang dibeli. Kalau beli sebagian, sisanya tetap di daftar belanja.`
                     : `Belum ada aset bernama ini. Setelah dicatat, barang otomatis dibuat di menu Aset dengan stok sesuai jumlah yang dibeli. Kalau beli sebagian, sisanya tetap di daftar belanja.`;
             }
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('buy-modal-title', planMode ? 'Tambah ke Daftar Belanja' : 'Catat Pembelian');
+            setText('buy-qty-label', planMode ? 'Jumlah Ingin Dibeli' : 'Jumlah Dibeli');
+            setText('buy-total-label', planMode ? 'Perkiraan Total' : 'Total Dibayar');
+            setText('buy-submit-btn', planMode ? 'Masukkan ke Daftar Belanja' : 'Sudah Dibeli');
+            const btn = document.getElementById('buy-submit-btn');
+            if (btn) btn.classList.toggle('text-[13px]', planMode);
             document.getElementById('buy-source').value = source;
             document.getElementById('buy-id').value = refId;
+            document.getElementById('buy-mode').value = planMode ? 'plan' : 'purchase';
             document.getElementById('buy-item-name').textContent = item.name;
             document.getElementById('buy-qty').value = item.qty;
             document.getElementById('buy-price').value = toNumber(item.price, 0) > 0 ? item.price : '';
@@ -2370,8 +2383,33 @@
             e.preventDefault();
             const source = document.getElementById('buy-source').value;
             const refId = document.getElementById('buy-id').value;
+            const mode = document.getElementById('buy-mode').value;
             const qty = Math.max(1, Math.round(toNumber(document.getElementById('buy-qty').value, 1)));
             const price = Math.max(0, toNumber(document.getElementById('buy-price').value, 0));
+            if (mode === 'plan') {
+                const a = getAssetById(refId);
+                if (!a) return;
+                if (price > 0) rememberPrice(a.name, price);
+                const existing = appData.shopping.find(x => normalizeNameKey(x.name) === normalizeNameKey(a.name));
+                if (existing) {
+                    existing.qty = toNumber(existing.qty, 1) + qty;
+                    if (price > 0) existing.price = price;
+                    if (!existing.note) existing.note = 'Dari Aset';
+                } else {
+                    appData.shopping.unshift(normalizeShoppingItem({
+                        name: a.name,
+                        qty,
+                        unit: a.unit,
+                        price,
+                        note: 'Dari Aset'
+                    }));
+                }
+                saveData();
+                closeBuyModal();
+                renderAll();
+                showToast(`${a.name} ${qty} ${a.unit} masuk Daftar Belanja.`);
+                return;
+            }
             if (price > 0) rememberPrice(document.getElementById('buy-item-name').textContent, price);
             if (source === 'asset') {
                 const a = getAssetById(refId);
@@ -3401,7 +3439,7 @@
                                 </div>
                                 <div>
                                     <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div></div>
-                                    ${low ? `<button onclick="openBuyModal('asset', '${escapeHtml(a.id)}')" class="mt-2 w-full text-left text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:bg-amber-100 transition"><span>Kurang ${buyQty} ${escapeHtml(a.unit)} → otomatis di daftar belanja</span><span class="font-extrabold whitespace-nowrap">Beli →</span></button>` : ''}
+                                    ${low ? `<button onclick="openBuyModal('asset', '${escapeHtml(a.id)}', 'plan')" class="mt-2 w-full text-left text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:bg-amber-100 transition"><span>Kurang ${buyQty} ${escapeHtml(a.unit)} → masukkan ke daftar belanja</span><span class="font-extrabold whitespace-nowrap">Tambah →</span></button>` : ''}
                                 </div>
                                 <div class="flex items-center gap-2 pt-0.5">
                                     <button onclick="quickAdjustAsset('${escapeHtml(a.id)}', -1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-lg active:scale-95 transition" title="Kurangi stok" aria-label="Kurangi stok ${escapeHtml(a.name)}">−</button>
