@@ -4,14 +4,18 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -24,6 +28,15 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
@@ -37,6 +50,8 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback pendingGeoCallback;
     private boolean geoPermissionDenied = false;
     private PermissionRequest pendingPermissionRequest;
+    private boolean updateDownloading = false;
+    private File pendingApkFile = null;
 
     private boolean isAllowedOrigin(Uri uri) {
         if (uri == null) return false;
@@ -52,6 +67,171 @@ public class MainActivity extends Activity {
     private boolean hasLocationPermission() {
         return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public class UpdateBridge {
+        @JavascriptInterface
+        public int getVersionCode() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return pi.versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public String getVersionName() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return pi.versionName == null ? "" : pi.versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstall(final String url) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startApkDownload(url);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isUpdateDownloading() {
+            return updateDownloading;
+        }
+    }
+
+    private void notifyUpdateJs(final String js) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private String jsQuote(String text) {
+        if (text == null) return "\"\"";
+        String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"")
+                .replace("\n", " ").replace("\r", " ");
+        return "\"" + escaped + "\"";
+    }
+
+    private void startApkDownload(final String url) {
+        if (updateDownloading) return;
+        if (url == null || !url.startsWith("https://github.com/izzati-io/Catatan-dan-Stok/releases/")) {
+            notifyUpdateJs("window.onApkDownloadFailed && window.onApkDownloadFailed('Alamat pembaruan tidak valid')");
+            return;
+        }
+        updateDownloading = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    URL u = new URL(url);
+                    conn = (HttpURLConnection) u.openConnection();
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestProperty("Accept", "application/octet-stream");
+                    conn.connect();
+                    int code = conn.getResponseCode();
+                    if (code != HttpURLConnection.HTTP_OK) throw new Exception("HTTP " + code);
+                    int total = conn.getContentLength();
+                    File dir = new File(getFilesDir(), "update");
+                    if (!dir.exists()) dir.mkdirs();
+                    File out = new File(dir, "OrderSabunPro.apk");
+                    File tmp = new File(dir, "OrderSabunPro.apk.part");
+                    InputStream in = conn.getInputStream();
+                    FileOutputStream fos = new FileOutputStream(tmp);
+                    byte[] buf = new byte[16384];
+                    long read = 0;
+                    int lastPct = -1;
+                    long lastSent = 0;
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        fos.write(buf, 0, n);
+                        read += n;
+                        if (total > 0) {
+                            int pct = (int) (read * 100 / total);
+                            long now = System.currentTimeMillis();
+                            if (pct != lastPct && (pct >= lastPct + 2 || now - lastSent > 400)) {
+                                lastPct = pct;
+                                lastSent = now;
+                                notifyUpdateJs("window.onApkDownloadProgress && window.onApkDownloadProgress(" + Math.min(pct, 99) + ")");
+                            }
+                        }
+                    }
+                    fos.flush();
+                    fos.close();
+                    in.close();
+                    if (tmp.length() < 100000) throw new Exception("File unduhan tidak lengkap");
+                    if (out.exists()) out.delete();
+                    if (!tmp.renameTo(out)) throw new Exception("Gagal menyimpan file");
+                    final File apk = out;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateDownloading = false;
+                            notifyUpdateJs("window.onApkDownloadDone && window.onApkDownloadDone()");
+                            installApk(apk);
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateDownloading = false;
+                            notifyUpdateJs("window.onApkDownloadFailed && window.onApkDownloadFailed(" + jsQuote(String.valueOf(e.getMessage())) + ")");
+                        }
+                    });
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        }).start();
+    }
+
+    private void installApk(File apk) {
+        if (apk == null || !apk.exists()) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            pendingApkFile = apk;
+            Toast.makeText(this, "Izinkan pemasangan dari OrderSabun Pro, lalu kembali ke aplikasi.", Toast.LENGTH_LONG).show();
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+            } catch (Exception e) {
+                try { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); } catch (Exception ignored) {}
+            }
+            return;
+        }
+        pendingApkFile = null;
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apk);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal membuka layar pemasangan. Coba lagi.", Toast.LENGTH_LONG).show();
+            notifyUpdateJs("window.onApkDownloadFailed && window.onApkDownloadFailed('Gagal membuka layar pemasangan')");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingApkFile != null && pendingApkFile.exists()) {
+            if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) {
+                installApk(pendingApkFile);
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -79,6 +259,7 @@ public class MainActivity extends Activity {
         s.setGeolocationEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " OrderSabunAndroid/1.0");
+        webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdate");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override

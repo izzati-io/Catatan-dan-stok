@@ -47,6 +47,14 @@ jobs:
       - name: Salin APK
         run: cp android/app/build/outputs/apk/release/app-release.apk OrderSabunPro.apk
 
+      - name: Baca versi aplikasi
+        id: appver
+        run: |
+          VC=$(grep -oE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle | grep -oE '[0-9]+' | head -1)
+          VN=$(grep -oE "versionName[[:space:]]+'[^']+'" android/app/build.gradle | grep -oE "[0-9.]+" | head -1)
+          echo "vc=$VC" >> "$GITHUB_OUTPUT"
+          echo "vn=$VN" >> "$GITHUB_OUTPUT"
+
       - name: Simpan artefak
         uses: actions/upload-artifact@v4
         with:
@@ -60,5 +68,5 @@ jobs:
           gh release delete apk-latest --yes --cleanup-tag || true
           gh release create apk-latest OrderSabunPro.apk \
             --title "APK OrderSabun Pro" \
-            --notes "APK Android OrderSabun Pro siap dipasang di HP. Unduh file OrderSabunPro.apk di bagian Assets." \
+            --notes "versionCode=${{ steps.appver.outputs.vc }} versionName=${{ steps.appver.outputs.vn }} - APK Android OrderSabun Pro siap dipasang di HP. Unduh file OrderSabunPro.apk di bagian Assets." \
             --latest
