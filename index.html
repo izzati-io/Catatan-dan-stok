@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>OrderSabun Pro - Sabun Cair Belerang</title>
-    <meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#eef4fb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="OrderSabun">
@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=20">
+    <link rel="stylesheet" href="app.css?v=21">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -81,6 +81,546 @@
                 transition-duration: 0.01ms !important;
             }
         }
+
+    </style>
+
+    <style id="os-theme-deep-ocean">
+/* =========================================================================
+   OrderSabun Pro — Tema "Deep Ocean Glass"
+   Lapisan override murni CSS. Ditempel PALING AKHIR di dalam blok style
+   index.html (setelah blok gaya lama) sehingga spesifisitas sama tetap menang.
+   Tidak mengubah HTML, tidak menyentuh display/.hidden, tanpa font eksternal.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. TOKEN WARNA
+   ------------------------------------------------------------------------- */
+:root {
+    --os-navy-900: #0b2149;
+    --os-navy-800: #123c8f;
+    --os-mid-700: #0f5d8c;
+    --os-teal-600: #0e7490;
+    --os-ink: #0b1220;
+    --os-ink-2: #14456f;
+    --os-ink-3: #0e6b8a;
+    --os-muted: #64748b;
+    --os-line: #dbe4f0;
+    --os-line-soft: rgba(226, 232, 240, 0.9);
+    --os-glass: rgba(255, 255, 255, 0.92);
+    --os-grad-primary: linear-gradient(120deg, #123c8f 0%, #0f5d8c 55%, #0e7490 100%);
+    --os-grad-primary-hover: linear-gradient(120deg, #0e3072 0%, #0d5075 55%, #0b6a85 100%);
+    --os-grad-hero: linear-gradient(135deg, #0b2149 0%, #123c8f 52%, #0e7490 100%);
+    --os-shadow-card: 0 18px 38px -18px rgba(11, 33, 73, 0.22), 0 3px 10px -4px rgba(15, 23, 42, 0.05);
+    --os-shadow-btn: 0 10px 22px -8px rgba(18, 60, 143, 0.5), 0 2px 6px -2px rgba(11, 33, 73, 0.18);
+}
+
+/* -------------------------------------------------------------------------
+   2. LATAR HALAMAN — aurora biru–hijau pucat, lembut
+   ------------------------------------------------------------------------- */
+body {
+    background: linear-gradient(180deg, #eef4fb 0%, #f4f9fd 42%, #f7fbf8 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Ruang aman bawah untuk pil navigasi melayang (menimpa .pb-24) */
+body[class*="pb-"] {
+    padding-bottom: 112px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(58% 42% at 10% 0%, rgba(18, 60, 143, 0.10) 0%, rgba(18, 60, 143, 0) 70%),
+        radial-gradient(52% 38% at 92% 10%, rgba(14, 116, 144, 0.10) 0%, rgba(14, 116, 144, 0) 72%),
+        radial-gradient(74% 46% at 50% 104%, rgba(13, 148, 136, 0.07) 0%, rgba(13, 148, 136, 0) 76%);
+}
+
+/* -------------------------------------------------------------------------
+   3. HEADER — kaca terang, bukan banner biru pekat
+   ------------------------------------------------------------------------- */
+header.sticky {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 14px 30px -22px rgba(11, 33, 73, 0.35);
+    color: var(--os-ink);
+}
+
+header.sticky h1 {
+    color: var(--os-ink);
+    letter-spacing: -0.01em;
+}
+
+header.sticky p {
+    color: var(--os-muted);
+}
+
+/* Chip di header: dari putih transparan menjadi abu/biru sangat muda */
+header.sticky [class*="bg-white/20"],
+header.sticky [class*="bg-white/15"],
+header.sticky [class*="bg-white/25"] {
+    background-color: rgba(238, 245, 252, 0.95);
+    border-color: rgba(15, 23, 42, 0.08);
+    color: var(--os-ink);
+}
+
+header.sticky [class*="border-white/"] {
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+header.sticky [class*="hover:bg-white/30"]:hover {
+    background-color: #e3eefb;
+}
+
+header.sticky [class*="text-sky-100"] {
+    color: var(--os-muted);
+}
+
+/* Bingkai logo 40px: tetap 40px, hanya dirapikan jadi kaca putih */
+header.sticky div[class*="bg-white/20"] {
+    background-color: #ffffff;
+    box-shadow: 0 8px 18px -10px rgba(11, 33, 73, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Jam: pil biru sangat muda, teks navy, angka sejajar */
+#live-clock {
+    background-color: #eef5ff;
+    color: var(--os-navy-900);
+    border-color: rgba(18, 60, 143, 0.14);
+    border-radius: 999px;
+    box-shadow: 0 6px 14px -8px rgba(11, 33, 73, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+/* -------------------------------------------------------------------------
+   4. HERO (kartu jadwal shalat .card-hero-blue) — navy → teal
+   ------------------------------------------------------------------------- */
+.card-hero-blue {
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 22px 44px -20px rgba(11, 33, 73, 0.55), 0 4px 14px -6px rgba(11, 33, 73, 0.25);
+}
+
+/* Hero jadwal shalat (dulu sky→blue→indigo) */
+.card-hero-blue[class*="from-sky-4"] {
+    background-image: var(--os-grad-hero);
+}
+
+/* Hero Aset (dulu teal→emerald→green): tetap hijau, versi lebih dalam */
+.card-hero-blue[class*="from-teal-5"] {
+    background-image: linear-gradient(135deg, #064e3b 0%, #0f766e 52%, #0e7490 100%);
+    box-shadow: 0 22px 44px -20px rgba(6, 78, 59, 0.5), 0 4px 14px -6px rgba(6, 78, 59, 0.22);
+}
+
+/* Hero Suplayer (dulu violet→purple→fuchsia): tetap ungu, versi lebih dalam */
+.card-hero-blue[class*="from-violet-5"] {
+    background-image: linear-gradient(135deg, #2e1065 0%, #5b21b6 52%, #a21caf 100%);
+    box-shadow: 0 22px 44px -20px rgba(46, 16, 101, 0.5), 0 4px 14px -6px rgba(46, 16, 101, 0.22);
+}
+
+.card-hero-blue [class*="text-sky-100"] {
+    color: rgba(226, 232, 240, 0.82);
+}
+
+/* Kaca-kaca kecil di dalam hero */
+.card-hero-blue [class*="bg-white/15"],
+.card-hero-blue [class*="bg-white/20"],
+.card-hero-blue [class*="bg-white/25"] {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.card-hero-blue [class*="bg-white/25"] {
+    border-radius: 8px;
+}
+
+.card-hero-blue [class*="bg-black/15"] {
+    background-color: rgba(6, 15, 36, 0.28);
+    border-radius: 14px;
+}
+
+/* -------------------------------------------------------------------------
+   5. KARTU — kaca putih lembut, radius 22px, bayangan berlapis
+   ------------------------------------------------------------------------- */
+.card-elevated:not([class*="bg-gradient"]):not([class*="border-dashed"]) {
+    border-radius: 22px;
+    border: 1px solid var(--os-line-soft);
+    background-color: var(--os-glass);
+    -webkit-backdrop-filter: blur(6px) saturate(1.12);
+    backdrop-filter: blur(6px) saturate(1.12);
+    box-shadow: var(--os-shadow-card);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* Kartu ber-gradient (mis. hero uang belanja amber): gradien tetap, hanya dirapikan */
+.card-elevated[class*="bg-gradient"] {
+    border-radius: 24px;
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 22px 44px -20px rgba(146, 64, 14, 0.4), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+}
+
+/* Kartu garis putus-putus (unggah foto / keadaan kosong): warna asli dipertahankan */
+.card-elevated[class*="border-dashed"] {
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 18px 38px -20px rgba(11, 33, 73, 0.2), 0 3px 10px -4px rgba(15, 23, 42, 0.05);
+}
+
+/* -------------------------------------------------------------------------
+   6. TOMBOL
+   ------------------------------------------------------------------------- */
+/* Tombol utama: gradient lama sky→blue / blue→indigo diganti palet primer */
+[class*="from-sky-500"],
+[class*="from-blue-600"] {
+    background-image: var(--os-grad-primary);
+    background-color: var(--os-mid-700);
+}
+
+[class*="hover:from-sky-600"]:hover,
+[class*="hover:from-blue-700"]:hover {
+    background-image: var(--os-grad-primary-hover);
+}
+
+/* Bayangan tombol biru lama → bayangan biru lembut */
+[class*="shadow-sky-500"],
+[class*="shadow-sky-600"],
+[class*="shadow-blue-600"] {
+    box-shadow: var(--os-shadow-btn);
+}
+
+/* Chip/kartu gradient sangat muda (dulu from-sky-50 / from-blue-50)
+   Pakai class~= (token persis) supaya "from-sky-50" tidak ikut menangkap "from-sky-500" */
+[class~="from-sky-50"],
+[class~="from-blue-50"],
+[class*="to-blue-100"],
+[class*="to-indigo-100"] {
+    background-image: linear-gradient(140deg, #f6fbfe 0%, #eaf4fb 55%, #e8f5f2 100%);
+}
+
+/* Warna brand lama (#0284c7) → primer baru */
+[class~="bg-brand"] {
+    background-color: var(--os-mid-700);
+    background-image: var(--os-grad-primary);
+    color: #ffffff;
+}
+
+[class~="border-brand"] {
+    border-color: rgba(18, 60, 143, 0.85);
+}
+
+.text-brand {
+    color: #0d5677;
+}
+
+/* Sisa gaya lama tombol ukuran (bila kelas .btn-size dipakai) */
+.btn-size.active {
+    background-color: var(--os-mid-700);
+    background-image: var(--os-grad-primary);
+    border-color: rgba(18, 60, 143, 0.85);
+    color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------
+   7. INPUT / SELECT / TEXTAREA
+   (padding & font-size dari kelas Tailwind tidak disentuh)
+   ------------------------------------------------------------------------- */
+input[class*="rounded-"],
+select[class*="rounded-"],
+textarea[class*="rounded-"] {
+    border-radius: 14px;
+    background-color: #ffffff;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--os-line);
+    color: var(--os-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input[class*="rounded-"]::placeholder,
+textarea[class*="rounded-"]::placeholder {
+    color: var(--os-muted);
+}
+
+/* Fokus bawaan: garis teal + ring lembut */
+input[class*="rounded-"]:focus,
+select[class*="rounded-"]:focus,
+textarea[class*="rounded-"]:focus {
+    border-color: var(--os-teal-600);
+    box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.16);
+    outline: none;
+}
+
+/* Fokus ungu (kamera / AI) dipertahankan */
+input[class*="border-violet"]:focus,
+select[class*="border-violet"]:focus,
+textarea[class*="border-violet"]:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+}
+
+/* Fokus amber / oranye (peringatan & nominal) dipertahankan */
+input[class*="focus:border-amber"]:focus,
+select[class*="focus:border-amber"]:focus,
+textarea[class*="focus:border-amber"]:focus {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+}
+
+input[class*="focus:border-orange"]:focus,
+select[class*="focus:border-orange"]:focus,
+textarea[class*="focus:border-orange"]:focus {
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
+}
+
+/* -------------------------------------------------------------------------
+   8. NAVIGASI BAWAH — pil kaca melayang
+   ------------------------------------------------------------------------- */
+nav.fixed {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px;
+    background-color: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--os-line-soft);
+    box-shadow: 0 16px 34px -12px rgba(11, 33, 73, 0.28), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    padding-bottom: 0;
+}
+
+nav.fixed > div {
+    padding: 5px;
+    gap: 2px;
+}
+
+nav.fixed .nav-btn {
+    border-radius: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.2s ease;
+}
+
+/* Tombol aktif → pil lembut + teks primer gelap */
+nav.fixed .nav-btn.text-brand {
+    background-image: linear-gradient(180deg, rgba(14, 116, 144, 0.14) 0%, rgba(14, 116, 144, 0.06) 100%);
+    color: #0d5677;
+    box-shadow: inset 0 0 0 1px rgba(14, 116, 144, 0.14);
+}
+
+/* Label tidak aktif: cukup gelap agar tetap terbaca (kontras ≥ 4.5:1) */
+nav.fixed .nav-btn.text-slate-400 {
+    color: var(--os-muted);
+}
+
+/* Ikon beranda: jelas saat aktif, redup saat tidak */
+#nav-home .nav-home-icon {
+    box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.16), 0 4px 10px -4px rgba(11, 33, 73, 0.3);
+}
+
+#nav-home.text-brand .nav-home-icon {
+    box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.34), 0 6px 14px -6px rgba(11, 33, 73, 0.4);
+}
+
+/* -------------------------------------------------------------------------
+   9. MODAL — kaca gelap + panel radius 28px (kelas .hidden tidak disentuh)
+   ------------------------------------------------------------------------- */
+[class*="bg-slate-900/50"] {
+    background-color: rgba(8, 15, 32, 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+#confirm-modal {
+    background-color: rgba(8, 15, 32, 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+[class*="bg-slate-900/50"] > div {
+    border-radius: 28px;
+    background-color: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 30px 64px -26px rgba(8, 15, 32, 0.55), 0 4px 12px -4px rgba(8, 15, 32, 0.2);
+}
+
+/* -------------------------------------------------------------------------
+   10. TOAST — pil navy gelap
+   ------------------------------------------------------------------------- */
+#toast {
+    background-color: rgba(11, 18, 32, 0.94);
+    color: #f8fafc;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 34px -12px rgba(8, 15, 32, 0.55), 0 2px 8px -2px rgba(8, 15, 32, 0.3);
+    font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   11. PALET — memetakan ulang keluarga sky/blue/indigo lama ke palet baru
+   (merah, emerald, amber, teal, violet/fuchsia TIDAK diubah)
+   ------------------------------------------------------------------------- */
+/* Latar biru muda */
+[class~="bg-sky-50"] {
+    background-color: #f2f8fd;
+}
+
+[class*="bg-sky-50/"] {
+    background-color: #f2f8fd;
+}
+
+[class~="bg-sky-100"] {
+    background-color: #e3f0fa;
+}
+
+[class~="bg-blue-50"] {
+    background-color: #eef5fb;
+}
+
+[class~="bg-indigo-100"] {
+    background-color: #e6eefc;
+}
+
+[class*="hover:bg-sky-100"]:hover {
+    background-color: #e3f0fa;
+}
+
+/* Garis tepi biru muda */
+[class*="border-sky-100"] {
+    border-color: #e4edf7;
+}
+
+[class*="border-sky-200"] {
+    border-color: #dbe4f0;
+}
+
+[class*="border-sky-300"] {
+    border-color: #c9d9ea;
+}
+
+[class*="border-blue-100"] {
+    border-color: #e4edf7;
+}
+
+[class*="border-blue-200"] {
+    border-color: #dbe4f0;
+}
+
+/* Warna teks biru */
+[class*="text-sky-950"],
+[class*="text-sky-900"],
+[class*="text-blue-950"],
+[class*="text-blue-900"] {
+    color: var(--os-navy-900);
+}
+
+[class*="text-sky-800"],
+[class*="text-blue-800"] {
+    color: #12325f;
+}
+
+[class*="text-sky-700"],
+[class*="text-blue-700"] {
+    color: var(--os-ink-2);
+}
+
+[class*="text-sky-600"],
+[class*="text-blue-600"],
+[class*="text-indigo-6"] {
+    color: var(--os-ink-3);
+}
+
+/* Cadangan untuk text-sky-100 di luar header/hero (header & hero menang via spesifisitas) */
+[class*="text-sky-100"] {
+    color: #0d5677;
+}
+
+/* Ring biru muda */
+[class*="ring-sky-200"] {
+    --tw-ring-color: rgba(14, 116, 144, 0.28);
+}
+
+/* Transparansi putih di atas kartu berwarna (hero) */
+[class*="bg-white/15"],
+[class*="bg-white/20"],
+[class*="bg-white/25"] {
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+[class*="border-white/"] {
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Fokus biru lama pada field tanpa kelas rounded */
+[class*="focus:border-sky-"]:focus {
+    border-color: var(--os-teal-600);
+}
+
+/* -------------------------------------------------------------------------
+   12. TIPOGRAFI & ANGKA
+   ------------------------------------------------------------------------- */
+h1[class*="font-"],
+h2[class*="font-"],
+h3[class*="font-"],
+h4[class*="font-"] {
+    letter-spacing: -0.01em;
+}
+
+/* Teks bantu abu-abu muda dinaikkan kontrasnya (≥ 4.5:1) */
+[class*="text-slate-400"] {
+    color: var(--os-muted);
+}
+
+/* Angka sejajar untuk jam, hitungan, dan nominal */
+#live-clock,
+#prayer-countdown,
+#prayer-next,
+#order-total,
+#total-pcs,
+#total-pcs-detail,
+#count-shopee,
+#count-tiktok,
+#count-manual,
+#supplier-count,
+#supplier-phone-count,
+#home-budget-total,
+#home-asset-total,
+#home-budget-count,
+#asset-budget-total,
+#asset-low-count,
+#shopping-budget-total,
+#shopping-history-total,
+#shopping-summary-count,
+#shopping-tab-count,
+#budget-amount,
+#buy-price,
+#buy-total,
+#order-count-badge,
+#nav-asset-badge,
+[class*="font-mono"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   13. GERAK & AKSESIBILITAS
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    nav.fixed .nav-btn,
+    input[class*="rounded-"],
+    select[class*="rounded-"],
+    textarea[class*="rounded-"],
+    .card-elevated {
+        transition: none;
+    }
+}
     </style>
 </head>
 <body class="text-slate-800 pb-24">
@@ -93,7 +633,7 @@
                 </div>
                 <div>
                     <h1 class="font-extrabold text-sm leading-tight tracking-tight">OrderSabun Pro</h1>
-                    <p class="text-xs text-sky-100 leading-tight">Sabun Cair Belerang</p>
+                    <p class="text-xs text-sky-100 leading-tight">Sabun Cair Belerang &middot; v1.1</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">

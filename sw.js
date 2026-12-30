@@ -1,4 +1,4 @@
-const CACHE = 'ordersabun-v20';
+const CACHE = 'ordersabun-v21';
 const CORE = [
   './',
   './index.html',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'reload' });
         if (fresh && fresh.ok) c.put('./index.html', fresh.clone());
         return fresh;
       } catch (err) {
