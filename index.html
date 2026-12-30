@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=16">
+    <link rel="stylesheet" href="app.css?v=17">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -1133,6 +1133,10 @@
                 <div id="receipt-ocr-preview-wrap" class="hidden mt-2">
                     <img id="receipt-ocr-preview" alt="Pratinjau resi" class="w-full max-h-40 object-contain rounded-xl border border-violet-100 bg-slate-50">
                 </div>
+                <button type="button" onclick="openAiSettings()" class="w-full mt-2 rounded-xl border border-violet-100 bg-violet-50/40 px-3 py-2 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition">
+                    <span class="text-[11px] font-semibold text-slate-600">Mode baca: <span id="receipt-ai-badge" class="font-bold text-violet-700">Di HP (gratis)</span></span>
+                    <span class="text-[11px] font-bold text-violet-600 shrink-0">Atur AI</span>
+                </button>
             </div>
             <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
                 <span class="h-px bg-slate-200 flex-1"></span>ATAU<span class="h-px bg-slate-200 flex-1"></span>
@@ -1144,12 +1148,47 @@
                 </div>
                 <textarea id="receipt-text" rows="5" placeholder="Contoh:&#10;Pengirim: Toko Botol Jaya&#10;0812-3456-7890&#10;Jl. Melati No. 5, Depok" class="w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"></textarea>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">Gambar dibaca langsung di HP Anda tanpa dikirim ke internet. Hasil baca bisa diedit sebelum disimpan.</p>
+            <p id="receipt-privacy-note" class="text-[11px] text-slate-400 leading-relaxed">Gambar dibaca langsung di HP Anda tanpa dikirim ke internet. Hasil baca bisa diedit sebelum disimpan.</p>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeReceiptModal()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
                 <button type="submit" class="flex-1 bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-violet-500/20">Baca &amp; Isi Otomatis</button>
             </div>
         </form>
+    </div>
+
+    <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-800">Bantuan AI Baca Resi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Opsional. Tanpa AI pun resi sudah bisa dibaca di HP.</p>
+                </div>
+                <button type="button" onclick="closeAiSettings()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <label class="flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-violet-50/40 px-3 py-2.5">
+                <span class="text-sm font-semibold text-slate-700">Pakai AI saat membaca resi</span>
+                <input type="checkbox" id="ai-enabled" class="w-5 h-5 accent-violet-600">
+            </label>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5" for="ai-key">Kunci API BangunWeb</label>
+                <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="Tempel kunci API di sini" class="w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500">
+                <p class="text-[11px] text-slate-400 leading-relaxed mt-1">Kunci disimpan hanya di HP ini, tidak ikut ke Google Sheets dan tidak ada di website.</p>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5" for="ai-model">Model AI</label>
+                <select id="ai-model" class="w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500">
+                    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (disarankan)</option>
+                    <option value="gpt-4o-mini">GPT-4o mini</option>
+                </select>
+                <p class="text-[11px] text-slate-400 leading-relaxed mt-1">Satu foto memakai sekitar 10 ribu token (kira-kira Rp5) dari saldo token BangunWeb Anda. Jika AI gagal, aplikasi otomatis kembali membaca di HP.</p>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeAiSettings()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-3 rounded-xl text-sm">Batal</button>
+                <button type="button" onclick="saveAiSettings()" class="flex-1 bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-violet-500/20">Simpan</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -2107,11 +2146,13 @@
         let lastLocateAttemptAt = 0;
         let lastRefreshAt = Date.now();
 
-        async function fetchJsonWithTimeout(url, timeoutMs) {
+        async function fetchJsonWithTimeout(url, timeoutMs, options) {
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
             const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
             try {
-                const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+                const opts = Object.assign({}, options || {});
+                if (ctrl) opts.signal = ctrl.signal;
+                const res = await fetch(url, opts);
                 if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '0'));
                 return await res.json();
             } finally {
@@ -3859,6 +3900,90 @@
             }, 'image/jpeg', 0.92);
         }
 
+        let receiptPreviewUrl = '';
+
+        function resetReceiptPreview() {
+            const wrap = document.getElementById('receipt-ocr-preview-wrap');
+            const img = document.getElementById('receipt-ocr-preview');
+            if (wrap) wrap.classList.add('hidden');
+            if (img) img.removeAttribute('src');
+            if (receiptPreviewUrl) {
+                try { URL.revokeObjectURL(receiptPreviewUrl); } catch (e) {}
+                receiptPreviewUrl = '';
+            }
+        }
+
+        const AI_STORAGE_KEY = 'orderSabunPro_ai_v1';
+        const AI_MODELS = ['gemini-3.5-flash-lite', 'gpt-4o-mini'];
+        const AI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+
+        function getAiConfig() {
+            try {
+                const raw = localStorage.getItem(AI_STORAGE_KEY);
+                const cfg = raw ? JSON.parse(raw) : {};
+                return {
+                    enabled: !!cfg.enabled,
+                    key: typeof cfg.key === 'string' ? cfg.key.trim() : '',
+                    model: AI_MODELS.indexOf(cfg.model) >= 0 ? cfg.model : AI_DEFAULT_MODEL
+                };
+            } catch (e) {
+                return { enabled: false, key: '', model: AI_DEFAULT_MODEL };
+            }
+        }
+
+        function saveAiConfig(cfg) {
+            try { localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        }
+
+        function isAiReady() {
+            const cfg = getAiConfig();
+            return !!(cfg.enabled && cfg.key);
+        }
+
+        function refreshAiBadge() {
+            const badge = document.getElementById('receipt-ai-badge');
+            const note = document.getElementById('receipt-privacy-note');
+            const ready = isAiReady();
+            if (badge) badge.textContent = ready ? 'AI (lebih akurat)' : 'Di HP (gratis)';
+            if (note) {
+                note.textContent = ready
+                    ? 'Mode AI: foto dikirim ke server AI memakai kunci API Anda. Jika gagal, foto dibaca di HP.'
+                    : 'Gambar dibaca langsung di HP Anda tanpa dikirim ke internet. Hasil baca bisa diedit sebelum disimpan.';
+            }
+        }
+
+        function openAiSettings() {
+            const cfg = getAiConfig();
+            const en = document.getElementById('ai-enabled');
+            const keyEl = document.getElementById('ai-key');
+            const modelEl = document.getElementById('ai-model');
+            if (en) en.checked = !!cfg.enabled;
+            if (keyEl) keyEl.value = cfg.key || '';
+            if (modelEl) modelEl.value = cfg.model || AI_DEFAULT_MODEL;
+            showModal('ai-modal');
+        }
+
+        function closeAiSettings() {
+            hideModal('ai-modal');
+        }
+
+        function saveAiSettings() {
+            const en = document.getElementById('ai-enabled');
+            const keyEl = document.getElementById('ai-key');
+            const modelEl = document.getElementById('ai-model');
+            const key = keyEl ? keyEl.value.trim() : '';
+            const enabled = !!(en && en.checked);
+            if (enabled && !key) {
+                showToast('Tempel kunci API BangunWeb dulu, atau matikan pilihan AI.');
+                if (keyEl) keyEl.focus();
+                return;
+            }
+            saveAiConfig({ enabled, key, model: modelEl ? modelEl.value : AI_DEFAULT_MODEL });
+            closeAiSettings();
+            refreshAiBadge();
+            showToast(enabled ? 'AI aktif untuk baca resi.' : 'Baca resi kembali memakai HP.');
+        }
+
         function openReceiptModal() {
             stopReceiptCamera();
             setReceiptCameraError('');
@@ -3866,16 +3991,13 @@
             if (ta) ta.value = '';
             const statusEl = document.getElementById('receipt-ocr-status');
             if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
-            const wrap = document.getElementById('receipt-ocr-preview-wrap');
-            if (wrap) wrap.classList.add('hidden');
-            const img = document.getElementById('receipt-ocr-preview');
-            if (img) img.removeAttribute('src');
+            resetReceiptPreview();
             const label = document.getElementById('receipt-ocr-label');
             if (label) label.textContent = 'Galeri / Screenshot';
             const camLabel = document.getElementById('receipt-camera-label');
             if (camLabel) camLabel.textContent = 'Ambil Foto';
+            refreshAiBadge();
             showModal('receipt-modal');
-            setTimeout(() => { if (ta) ta.focus(); }, 60);
         }
 
         function closeReceiptModal() {
@@ -4014,6 +4136,97 @@
             }
         }
 
+        function fileToAiDataUrl(file, maxSide) {
+            return new Promise((resolve, reject) => {
+                let url = '';
+                try { url = URL.createObjectURL(file); } catch (e) { reject(new Error('url')); return; }
+                const cleanup = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const w0 = img.naturalWidth || img.width;
+                        const h0 = img.naturalHeight || img.height;
+                        if (!w0 || !h0) { cleanup(); reject(new Error('ukuran')); return; }
+                        const scale = Math.min(1, (maxSide || 1280) / Math.max(w0, h0));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(w0 * scale));
+                        canvas.height = Math.max(1, Math.round(h0 * scale));
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx || typeof canvas.toDataURL !== 'function') { cleanup(); reject(new Error('canvas')); return; }
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        cleanup();
+                        if (!dataUrl || dataUrl.indexOf('data:image') !== 0) { reject(new Error('data')); return; }
+                        resolve(dataUrl);
+                    } catch (e) { cleanup(); reject(e); }
+                };
+                img.onerror = () => { cleanup(); reject(new Error('gambar')); };
+                img.src = url;
+            });
+        }
+
+        function normalizeAiReceipt(obj) {
+            const o = obj && typeof obj === 'object' ? obj : {};
+            const name = cleanNameCandidate(String(o.nama || o.name || '').replace(/^["']|["']$/g, ''));
+            const hpRaw = String(o.hp || o.phone || o.telepon || '');
+            const phone = extractPhones(hpRaw)[0] || normalizePhone(hpRaw);
+            const validPhone = phone && phone.replace(/\D/g, '').length >= 8 ? phone : '';
+            const address = String(o.alamat || o.address || '').replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim().slice(0, 240);
+            const expText = String(o.ekspedisi || o.expedition || '');
+            const fromReceiver = /penerima|receiver/i.test(String(o.dari || o.sumber || ''));
+            return {
+                name,
+                phone: validPhone,
+                address,
+                expedition: detectExpedition(expText),
+                fromReceiver,
+                found: !!(name || validPhone || address)
+            };
+        }
+
+        async function runAiReceipt(file) {
+            const cfg = getAiConfig();
+            if (!cfg.key) throw new Error('kunci-kosong');
+            const dataUrl = await fileToAiDataUrl(file, 1280);
+            const instruction = 'Kamu membaca foto resi pengiriman di Indonesia. Balas HANYA satu objek JSON tanpa penjelasan: {"nama":"","hp":"","alamat":"","ekspedisi":"","dari":"pengirim atau penerima"}. Ambil nama, nomor HP, dan alamat lengkap PENGIRIM. Jika data pengirim tidak terlihat di resi, ambil PENERIMA lalu isi "dari":"penerima". Jangan mengarang; kosongkan teks yang tidak ada.';
+            const data = await fetchJsonWithTimeout('https://router.bangunweb.com/v1/chat/completions', 45000, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+                body: JSON.stringify({
+                    model: cfg.model || AI_DEFAULT_MODEL,
+                    temperature: 0,
+                    max_tokens: 300,
+                    messages: [
+                        { role: 'system', content: instruction },
+                        { role: 'user', content: [
+                            { type: 'text', text: 'Baca resi ini.' },
+                            { type: 'image_url', image_url: { url: dataUrl } }
+                        ] }
+                    ]
+                })
+            });
+            let content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+            if (Array.isArray(content)) {
+                content = content.map(part => (part && (part.text || part.content)) || '').join(' ');
+            }
+            const text = String(content || '');
+            const match = text.match(/\{[\s\S]*\}/);
+            if (!match) throw new Error('balasan-tidak-valid');
+            let parsed = null;
+            try { parsed = JSON.parse(match[0].replace(/,\s*([}\]])/g, '$1')); } catch (e) { throw new Error('json-rusak'); }
+            const out = normalizeAiReceipt(parsed);
+            if (!out.found) throw new Error('data-kosong');
+            return out;
+        }
+
+        function buildReceiptText(parsed) {
+            const lines = [];
+            if (parsed.name) lines.push((parsed.fromReceiver ? 'Penerima: ' : 'Pengirim: ') + parsed.name);
+            if (parsed.phone) lines.push(parsed.phone);
+            if (parsed.address) lines.push(parsed.address);
+            return lines.join('\n');
+        }
+
         async function handleReceiptImage(e) {
             const file = e && e.target && e.target.files && e.target.files[0];
             if (e && e.target) e.target.value = '';
@@ -4032,14 +4245,30 @@
             const img = document.getElementById('receipt-ocr-preview');
             const label = document.getElementById('receipt-ocr-label');
             const setStatus = (t) => { if (statusEl) { statusEl.textContent = t; statusEl.classList.remove('hidden'); } };
+            resetReceiptPreview();
             try {
-                if (img && wrap) { img.src = URL.createObjectURL(file); wrap.classList.remove('hidden'); }
+                receiptPreviewUrl = URL.createObjectURL(file);
+                if (img && wrap) { img.src = receiptPreviewUrl; wrap.classList.remove('hidden'); }
             } catch (err) {}
             if (label) label.textContent = 'Ganti Gambar';
             setReceiptCameraError('');
             receiptOcrBusy = true;
             setStatus('Menyiapkan foto resi...');
             try {
+                if (isAiReady()) {
+                    setStatus('Membaca resi dengan AI...');
+                    let aiParsed = null;
+                    try { aiParsed = await runAiReceipt(file); }
+                    catch (aiErr) { aiParsed = null; }
+                    if (aiParsed && aiParsed.found) {
+                        const ta = document.getElementById('receipt-text');
+                        if (ta) ta.value = buildReceiptText(aiParsed);
+                        setStatus('Selesai membaca gambar dengan AI. Memeriksa hasil...');
+                        applyParsedReceipt(aiParsed, true, true);
+                        return;
+                    }
+                    setStatus('AI belum berhasil membaca, beralih ke pembaca di HP...');
+                }
                 let ocrInput = file;
                 try { ocrInput = await preprocessReceiptImage(file); } catch (e) { ocrInput = file; }
                 let text = await runLocalOcr(ocrInput, 6);
@@ -4089,11 +4318,17 @@
                 showToast('Data pengirim belum terbaca. Coba tempel teks yang lebih lengkap.');
                 return;
             }
+            applyParsedReceipt(parsed, fromOcr, false);
+        }
+
+        function applyParsedReceipt(parsed, fromOcr, fromAi) {
             let noteText = 'Isi otomatis dari resi';
             if (parsed.expedition) noteText += ` ${parsed.expedition}`;
             if (parsed.fromReceiver) noteText += ' (data pengirim tidak ada, diambil dari penerima)';
             noteText += '. Periksa lalu simpan.';
-            if (fromOcr) noteText = 'Hasil baca gambar resi. Periksa ejaan sebelum disimpan.';
+            if (fromOcr) noteText = fromAi
+                ? 'Hasil baca AI dari foto resi. Periksa ejaan sebelum disimpan.'
+                : 'Hasil baca gambar resi. Periksa ejaan sebelum disimpan.';
             closeReceiptModal();
             const existing = (parsed.phone && findSupplierByPhone(parsed.phone, null)) || findSupplierByName(parsed.name, null);
             if (existing) {
