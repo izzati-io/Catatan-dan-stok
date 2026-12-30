@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -27,6 +28,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int LOCATION_PERMISSION_REQUEST = 1002;
+    private static final int CAMERA_PERMISSION_REQUEST = 1003;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -34,6 +36,18 @@ public class MainActivity extends Activity {
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private boolean geoPermissionDenied = false;
+    private PermissionRequest pendingPermissionRequest;
+
+    private boolean isAllowedOrigin(Uri uri) {
+        if (uri == null) return false;
+        String host = uri.getHost();
+        return "https".equals(uri.getScheme()) && host != null
+                && (host.equals("izzati-io.github.io") || host.endsWith(".izzati-io.github.io"));
+    }
+
+    private boolean hasCameraPermission() {
+        return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
 
     private boolean hasLocationPermission() {
         return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -115,10 +129,7 @@ public class MainActivity extends Activity {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 Uri uri = Uri.parse(origin);
-                String host = uri.getHost();
-                boolean allowed = "https".equals(uri.getScheme()) && host != null
-                        && (host.equals("izzati-io.github.io") || host.endsWith(".izzati-io.github.io"));
-                if (!allowed) {
+                if (!isAllowedOrigin(uri)) {
                     callback.invoke(origin, false, false);
                     return;
                 }
@@ -139,6 +150,45 @@ public class MainActivity extends Activity {
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION
                 }, LOCATION_PERMISSION_REQUEST);
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                if (request == null) return;
+                if (!isAllowedOrigin(request.getOrigin())) {
+                    request.deny();
+                    return;
+                }
+                boolean wantsVideo = false;
+                String[] resources = request.getResources();
+                if (resources != null) {
+                    for (String res : resources) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                            wantsVideo = true;
+                            break;
+                        }
+                    }
+                }
+                if (!wantsVideo) {
+                    request.deny();
+                    return;
+                }
+                if (hasCameraPermission()) {
+                    request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                    return;
+                }
+                if (pendingPermissionRequest != null) {
+                    try { pendingPermissionRequest.deny(); } catch (Exception ignored) {}
+                }
+                pendingPermissionRequest = request;
+                requestPermissions(new String[] { Manifest.permission.CAMERA }, CAMERA_PERMISSION_REQUEST);
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingPermissionRequest == request) {
+                    pendingPermissionRequest = null;
+                }
             }
         });
 
@@ -233,6 +283,21 @@ public class MainActivity extends Activity {
                 pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
                 pendingGeoCallback = null;
                 pendingGeoOrigin = null;
+            }
+            return;
+        }
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (pendingPermissionRequest != null) {
+                try {
+                    if (granted) {
+                        pendingPermissionRequest.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                    } else {
+                        pendingPermissionRequest.deny();
+                    }
+                } catch (Exception ignored) {}
+                pendingPermissionRequest = null;
             }
             return;
         }

@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=14">
+    <link rel="stylesheet" href="app.css?v=15">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -617,7 +617,7 @@
                 <button onclick="openReceiptModal()" class="bg-white/95 border border-violet-200 rounded-2xl p-3 text-left card-elevated active:scale-[0.99] transition">
                     <span class="w-9 h-9 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center"><i data-lucide="scan-line" class="w-5 h-5"></i></span>
                     <div class="text-sm font-bold text-slate-800 mt-2">Baca Resi</div>
-                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Foto resi atau tempel teks, dibaca otomatis.</div>
+                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Ambil foto resi pakai kamera atau tempel teks, dibaca otomatis.</div>
                 </button>
             </div>
 
@@ -637,6 +637,7 @@
 
             <input type="file" id="contact-file-input" class="hidden" onchange="handleContactFileImport(event)">
             <input type="file" id="receipt-image-input" accept="image/*" class="hidden" onchange="handleReceiptImage(event)">
+            <input type="file" id="receipt-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptImage(event)">
         </section>
 
     </main>
@@ -1107,10 +1108,27 @@
                 </button>
             </div>
             <div>
-                <label class="block text-sm font-semibold text-slate-600 mb-1.5">1. Foto atau screenshot resi</label>
-                <button type="button" onclick="document.getElementById('receipt-image-input').click()" class="w-full rounded-xl border-2 border-dashed border-violet-300 bg-violet-50/50 px-3 py-3.5 text-sm font-bold text-violet-700 flex items-center justify-center gap-2 active:scale-[0.99] transition">
-                    <i data-lucide="image-plus" class="w-4 h-4"></i> <span id="receipt-ocr-label">Pilih Gambar Resi</span>
-                </button>
+                <label class="block text-sm font-semibold text-slate-600 mb-1.5">1. Foto resi</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openReceiptCamera()" class="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white px-3 py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-violet-500/20 active:scale-[0.99] transition">
+                        <i data-lucide="camera" class="w-4 h-4"></i> <span id="receipt-camera-label">Ambil Foto</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('receipt-image-input').click()" class="rounded-xl border-2 border-dashed border-violet-300 bg-violet-50/50 px-3 py-3 text-sm font-bold text-violet-700 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i> <span id="receipt-ocr-label">Galeri / Screenshot</span>
+                    </button>
+                </div>
+                <div id="receipt-camera-wrap" class="hidden mt-2.5 space-y-2">
+                    <div class="relative rounded-2xl overflow-hidden bg-black">
+                        <video id="receipt-camera-video" autoplay playsinline muted class="w-full h-56 object-cover bg-black"></video>
+                        <div class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 p-2.5 bg-gradient-to-t from-black/70 to-transparent">
+                            <button type="button" onclick="openReceiptCamera(true)" class="bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl">Ganti Kamera</button>
+                            <button type="button" onclick="captureReceiptPhoto()" class="bg-white text-violet-700 text-sm font-extrabold px-5 py-2 rounded-xl shadow-lg flex items-center gap-1.5"><i data-lucide="camera" class="w-4 h-4"></i> Jepret</button>
+                            <button type="button" onclick="stopReceiptCamera()" class="bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl">Tutup</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 text-center leading-snug">Arahkan kamera ke resi. Pastikan tulisan jelas dan tidak terkena bayangan.</p>
+                </div>
+                <p id="receipt-camera-error" class="hidden text-xs font-medium text-rose-600 mt-1.5"></p>
                 <p id="receipt-ocr-status" class="hidden text-xs font-medium text-violet-700 mt-1.5"></p>
                 <div id="receipt-ocr-preview-wrap" class="hidden mt-2">
                     <img id="receipt-ocr-preview" alt="Pratinjau resi" class="w-full max-h-40 object-contain rounded-xl border border-violet-100 bg-slate-50">
@@ -3734,7 +3752,116 @@
             };
         }
 
+        let receiptCameraStream = null;
+        let receiptCameraFacing = 'environment';
+
+        function setReceiptCameraError(msg) {
+            const el = document.getElementById('receipt-camera-error');
+            if (!el) return;
+            if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+            else { el.textContent = ''; el.classList.add('hidden'); }
+        }
+
+        function stopReceiptCamera() {
+            if (receiptCameraStream) {
+                try { receiptCameraStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                receiptCameraStream = null;
+            }
+            const video = document.getElementById('receipt-camera-video');
+            if (video && video.srcObject) {
+                try { video.pause(); } catch (e) {}
+                try { video.srcObject = null; } catch (e) {}
+            }
+            const wrap = document.getElementById('receipt-camera-wrap');
+            if (wrap) wrap.classList.add('hidden');
+        }
+
+        async function openReceiptCamera(switchCamera) {
+            if (switchCamera === true) {
+                receiptCameraFacing = receiptCameraFacing === 'environment' ? 'user' : 'environment';
+            }
+            setReceiptCameraError('');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                const fallbackInput = document.getElementById('receipt-camera-input');
+                if (fallbackInput) { fallbackInput.click(); return; }
+                setReceiptCameraError('Kamera tidak didukung di perangkat ini. Pakai Galeri / Screenshot.');
+                return;
+            }
+            stopReceiptCamera();
+            const video = document.getElementById('receipt-camera-video');
+            const wrap = document.getElementById('receipt-camera-wrap');
+            try {
+                let stream = null;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: {
+                            facingMode: { ideal: receiptCameraFacing },
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 }
+                        }
+                    });
+                } catch (firstErr) {
+                    if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'SecurityError')) throw firstErr;
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+                }
+                receiptCameraStream = stream;
+                if (!video || !wrap) { stopReceiptCamera(); return; }
+                video.srcObject = stream;
+                wrap.classList.remove('hidden');
+                try { await video.play(); } catch (e) {}
+            } catch (err) {
+                stopReceiptCamera();
+                const name = err && err.name;
+                if (name === 'NotAllowedError' || name === 'SecurityError') {
+                    setReceiptCameraError('Izin kamera ditolak. Izinkan kamera untuk aplikasi ini, lalu coba lagi atau pakai Galeri.');
+                } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                    setReceiptCameraError('Kamera tidak ditemukan di perangkat ini. Pakai Galeri / Screenshot.');
+                } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+                    setReceiptCameraError('Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.');
+                } else {
+                    setReceiptCameraError('Kamera tidak bisa dibuka. Coba lagi atau pakai Galeri / Screenshot.');
+                }
+            }
+        }
+
+        function captureReceiptPhoto() {
+            const video = document.getElementById('receipt-camera-video');
+            if (!video || !receiptCameraStream) {
+                showToast('Kamera belum aktif.');
+                return;
+            }
+            const vw = video.videoWidth || 1080;
+            const vh = video.videoHeight || 1440;
+            if (!vw || !vh) {
+                showToast('Kamera belum siap. Tunggu sebentar lalu jepret lagi.');
+                return;
+            }
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 1800 / Math.max(vw, vh));
+            canvas.width = Math.round(vw * scale);
+            canvas.height = Math.round(vh * scale);
+            let ctx = null;
+            try { ctx = canvas.getContext('2d'); } catch (e) {}
+            if (!ctx || typeof canvas.toBlob !== 'function') {
+                showToast('Gagal mengambil foto. Coba lagi.');
+                return;
+            }
+            try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch (e) {
+                showToast('Gagal mengambil foto. Coba lagi.');
+                return;
+            }
+            stopReceiptCamera();
+            canvas.toBlob((blob) => {
+                if (!blob) { showToast('Gagal mengambil foto. Coba lagi.'); return; }
+                const file = new File([blob], 'resi-kamera-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+                processReceiptFile(file);
+            }, 'image/jpeg', 0.92);
+        }
+
         function openReceiptModal() {
+            stopReceiptCamera();
+            setReceiptCameraError('');
             const ta = document.getElementById('receipt-text');
             if (ta) ta.value = '';
             const statusEl = document.getElementById('receipt-ocr-status');
@@ -3744,12 +3871,15 @@
             const img = document.getElementById('receipt-ocr-preview');
             if (img) img.removeAttribute('src');
             const label = document.getElementById('receipt-ocr-label');
-            if (label) label.textContent = 'Pilih Gambar Resi';
+            if (label) label.textContent = 'Galeri / Screenshot';
+            const camLabel = document.getElementById('receipt-camera-label');
+            if (camLabel) camLabel.textContent = 'Ambil Foto';
             showModal('receipt-modal');
             setTimeout(() => { if (ta) ta.focus(); }, 60);
         }
 
         function closeReceiptModal() {
+            stopReceiptCamera();
             hideModal('receipt-modal');
         }
 
@@ -3789,7 +3919,68 @@
             });
         }
 
-        async function runLocalOcr(file) {
+        function preprocessReceiptImage(file) {
+            return new Promise((resolve) => {
+                let url = '';
+                try { url = URL.createObjectURL(file); } catch (e) { resolve(file); return; }
+                const cleanup = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const w0 = img.naturalWidth || img.width;
+                        const h0 = img.naturalHeight || img.height;
+                        if (!w0 || !h0) { cleanup(); resolve(file); return; }
+                        const longSide = Math.max(w0, h0);
+                        let scale = 1;
+                        if (longSide > 1800) scale = 1800 / longSide;
+                        else if (longSide < 1200) scale = Math.min(2, 1200 / longSide);
+                        const w = Math.max(1, Math.round(w0 * scale));
+                        const h = Math.max(1, Math.round(h0 * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx || typeof canvas.toBlob !== 'function') { cleanup(); resolve(file); return; }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const imageData = ctx.getImageData(0, 0, w, h);
+                        const data = imageData.data;
+                        const hist = new Uint32Array(256);
+                        for (let i = 0; i < data.length; i += 4) {
+                            const y = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+                            hist[Math.round(y)]++;
+                        }
+                        const total = w * h;
+                        const lowCut = total * 0.02;
+                        const highCut = total * 0.98;
+                        let acc = 0, lo = 0, hi = 255;
+                        for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= lowCut) { lo = i; break; } }
+                        acc = 0;
+                        for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= highCut) { hi = i; break; } }
+                        if (hi - lo < 40) { lo = Math.max(0, lo - 20); hi = Math.min(255, hi + 20); }
+                        const range = Math.max(1, hi - lo);
+                        for (let i = 0; i < data.length; i += 4) {
+                            const y = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+                            let v = Math.round(((y - lo) * 255) / range);
+                            if (v < 0) v = 0; else if (v > 255) v = 255;
+                            data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+                        }
+                        ctx.putImageData(imageData, 0, 0);
+                        canvas.toBlob((blob) => {
+                            cleanup();
+                            if (blob) resolve(new File([blob], 'resi-siap-baca.jpg', { type: 'image/jpeg' }));
+                            else resolve(file);
+                        }, 'image/jpeg', 0.92);
+                    } catch (err) {
+                        cleanup();
+                        resolve(file);
+                    }
+                };
+                img.onerror = () => { cleanup(); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        async function runLocalOcr(file, psm) {
             const setStatus = (t) => {
                 const el = document.getElementById('receipt-ocr-status');
                 if (el) { el.textContent = t; el.classList.remove('hidden'); }
@@ -3799,7 +3990,7 @@
             await loadScriptOnce('ocr/tesseract.min.js');
             if (!window.Tesseract) throw new Error('tesseract-tidak-ada');
             const ocrBase = new URL('ocr/', window.location.href).href;
-            setStatus('Membaca gambar resi di HP... (pertama kali agak lama)');
+            setStatus('Membaca tulisan pada resi... (pertama kali agak lama)');
             const worker = await window.Tesseract.createWorker('ind', 1, {
                 workerPath: ocrBase + 'worker.min.js',
                 corePath: ocrBase + 'tesseract-core-simd-lstm.wasm.js',
@@ -3813,6 +4004,9 @@
                 }
             });
             try {
+                if (psm && typeof worker.setParameters === 'function') {
+                    try { await worker.setParameters({ tessedit_pageseg_mode: String(psm) }); } catch (e) {}
+                }
                 const res = await worker.recognize(file);
                 return (res && res.data && res.data.text) ? res.data.text : '';
             } finally {
@@ -3821,9 +4015,18 @@
         }
 
         async function handleReceiptImage(e) {
-            const file = e.target.files && e.target.files[0];
-            e.target.value = '';
-            if (!file || receiptOcrBusy) return;
+            const file = e && e.target && e.target.files && e.target.files[0];
+            if (e && e.target) e.target.value = '';
+            if (!file) return;
+            await processReceiptFile(file);
+        }
+
+        async function processReceiptFile(file) {
+            if (!file || receiptOcrBusy) {
+                if (receiptOcrBusy) showToast('Gambar sebelumnya masih dibaca, tunggu sebentar.');
+                return;
+            }
+            stopReceiptCamera();
             const statusEl = document.getElementById('receipt-ocr-status');
             const wrap = document.getElementById('receipt-ocr-preview-wrap');
             const img = document.getElementById('receipt-ocr-preview');
@@ -3832,21 +4035,33 @@
             try {
                 if (img && wrap) { img.src = URL.createObjectURL(file); wrap.classList.remove('hidden'); }
             } catch (err) {}
-            if (label) label.textContent = 'Ganti Gambar Resi';
+            if (label) label.textContent = 'Ganti Gambar';
+            setReceiptCameraError('');
             receiptOcrBusy = true;
-            setStatus('Menyiapkan pembaca gambar...');
+            setStatus('Menyiapkan foto resi...');
             try {
-                const text = await runLocalOcr(file);
+                let ocrInput = file;
+                try { ocrInput = await preprocessReceiptImage(file); } catch (e) { ocrInput = file; }
+                let text = await runLocalOcr(ocrInput, 6);
+                if (!text || text.trim().length < 12) {
+                    const text2 = await runLocalOcr(ocrInput, 3);
+                    if (text2 && text2.trim().length > (text || '').trim().length) text = text2;
+                }
                 const ta = document.getElementById('receipt-text');
                 if (ta) ta.value = String(text || '').trim();
                 if (text && text.trim()) {
-                    setStatus('Selesai membaca gambar. Memeriksa hasil...');
-                    handleReceiptSubmit(null, true);
+                    const check = parseReceiptText(text);
+                    if (check.found) {
+                        setStatus('Selesai membaca gambar. Memeriksa hasil...');
+                        handleReceiptSubmit(null, true);
+                    } else {
+                        setStatus('Tulisan terbaca, tapi data pengirim belum jelas. Perbaiki teks di kotak bawah lalu tekan Baca & Isi Otomatis.');
+                    }
                 } else {
-                    setStatus('Gambar kurang jelas. Coba foto ulang atau tempel teks resi.');
+                    setStatus('Gambar kurang jelas. Coba foto ulang lebih dekat dan terang, atau tempel teks resi.');
                 }
             } catch (err) {
-                setStatus('Gagal membaca gambar di perangkat ini. Tempel teks resi sebagai gantinya.');
+                setStatus('Gagal membaca gambar di perangkat ini. Coba foto ulang atau tempel teks resi.');
             } finally {
                 receiptOcrBusy = false;
             }
