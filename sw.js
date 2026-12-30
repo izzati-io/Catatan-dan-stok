@@ -1,4 +1,4 @@
-const CACHE = 'ordersabun-v15';
+const CACHE = 'ordersabun-v16';
 const CORE = [
   './',
   './index.html',

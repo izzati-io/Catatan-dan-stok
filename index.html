@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=15">
+    <link rel="stylesheet" href="app.css?v=16">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -4043,14 +4043,23 @@
                 let ocrInput = file;
                 try { ocrInput = await preprocessReceiptImage(file); } catch (e) { ocrInput = file; }
                 let text = await runLocalOcr(ocrInput, 6);
-                if (!text || text.trim().length < 12) {
-                    const text2 = await runLocalOcr(ocrInput, 3);
-                    if (text2 && text2.trim().length > (text || '').trim().length) text = text2;
+                let check = parseReceiptText(text);
+                if (!text || text.trim().length < 12 || !check.found) {
+                    setStatus('Membaca ulang dengan cara lain supaya lebih akurat...');
+                    try {
+                        const text2 = await runLocalOcr(ocrInput, 3);
+                        if (text2 && text2.trim()) {
+                            const check2 = parseReceiptText(text2);
+                            if ((!check.found && check2.found) || (!text.trim()) || (check2.found && text2.trim().length > text.trim().length)) {
+                                text = text2;
+                                check = check2;
+                            }
+                        }
+                    } catch (e) {}
                 }
                 const ta = document.getElementById('receipt-text');
                 if (ta) ta.value = String(text || '').trim();
                 if (text && text.trim()) {
-                    const check = parseReceiptText(text);
                     if (check.found) {
                         setStatus('Selesai membaca gambar. Memeriksa hasil...');
                         handleReceiptSubmit(null, true);
