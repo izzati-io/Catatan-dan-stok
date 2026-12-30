@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
-    <link rel="stylesheet" href="app.css?v=18">
+    <link rel="stylesheet" href="app.css?v=19">
     <script src="lucide.min.js?v=1"></script>
 
     <style>
@@ -46,6 +46,41 @@
         .banner-warn { border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; }
         #nav-home .nav-home-icon { opacity: 0.55; filter: saturate(0.7); }
         #nav-home.text-brand .nav-home-icon { opacity: 1; filter: none; }
+
+        /* ===== Animasi ringan (CSS saja, tanpa library & tanpa internet) ===== */
+        :root {
+            --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes osBackdropIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes osPanelIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes osTabIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes osToastIn {
+            from { opacity: 0; transform: translate(-50%, -14px) scale(0.96); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .fixed.inset-0.flex { animation: osBackdropIn 0.18s ease-out both; }
+        .fixed.inset-0.flex > * { animation: osPanelIn 0.34s var(--ease-spring) both; }
+        .tab-anim { animation: osTabIn 0.32s var(--ease-soft) both; }
+        #toast:not(.hidden) { animation: osToastIn 0.28s var(--ease-spring) both; }
+        #nav-home, #nav-order, #nav-stock, #nav-assets, #nav-supplier { transition: color 0.2s ease, transform 0.2s var(--ease-soft); }
+        #nav-home:active, #nav-order:active, #nav-stock:active, #nav-assets:active, #nav-supplier:active { transform: scale(0.94); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body class="text-slate-800 pb-24">
@@ -1864,7 +1899,14 @@
             }
             ['home', 'order', 'stock', 'assets', 'supplier'].forEach(t => {
                 const tabEl = document.getElementById(`tab-${t}`);
-                if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
+                if (tabEl) {
+                    tabEl.classList.toggle('hidden', t !== tab);
+                    if (t === tab) {
+                        tabEl.classList.remove('tab-anim');
+                        void tabEl.offsetWidth;
+                        tabEl.classList.add('tab-anim');
+                    }
+                }
                 const btn = document.getElementById(`nav-${t}`);
                 if (!btn) return;
                 const label = btn.querySelector('span:last-child');
